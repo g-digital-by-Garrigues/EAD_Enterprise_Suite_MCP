@@ -1,17 +1,17 @@
 {
   "node": "@g-digital/n8n-nodes-ead-enterprise-suite.eadEnterpriseSuite",
-  "nodeVersion": "1.0",
+  "nodeVersion": "2.0",
   "codexVersion": "1.0",
   "categories": ["Utility"],
   "resources": {
     "credentialDocumentation": [
       {
-        "url": "https://github.com/g-digital-by-Garrigues/EAD_Enterprise_Suite_MCP?tab=readme-ov-file#credentials"
+        "url": "https://github.com/g-digital-by-Garrigues/n8n-nodes-ead-enterprise-suite#credentials"
       }
     ],
     "primaryDocumentation": [
       {
-        "url": "https://github.com/g-digital-by-Garrigues/EAD_Enterprise_Suite_MCP?tab=readme-ov-file"
+        "url": "https://github.com/g-digital-by-Garrigues/n8n-nodes-ead-enterprise-suite#readme"
       }
     ]
   }

@@ -1,8 +1,23 @@
 # EAD Enterprise Suite — n8n connector
 
-> MCP server for EAD Enterprise Suite - signatures, evidence, notifications, dossiers via AI agents.
+**Digital Trust services for your n8n workflows and AI agents.** EAD Enterprise Suite is a 100% European platform that shields your business processes with legal validity: e-signature, certified notifications and certified evidence. Every step is a native n8n operation.
 
-Install this connector and use EAD Enterprise Suite operations as steps inside any n8n workflow. Each operation maps to one capability of the underlying EAD Enterprise Suite platform.
+## What you can automate
+
+- **E-signature.** Run a contract signing from start to finish, even in critical and highly confidential deals: simple, advanced or certificate-based signatures, all at once or in rounds, with validators who approve a document before it reaches the final signatory. Follow who has signed in real time and collect the signed documents with a certificate holding all the evidence of the process.
+- **Certified notifications.** The digital alternative to registered mail. Send a notice by email, WhatsApp or SMS, to one recipient or to thousands, and prove its content, its sending and its delivery with a certificate for every recipient.
+- **Certified evidence.** Deposit any critical file — an annex, source code, a data room, logs — and prove that it existed and has not changed since.
+- **Dossiers.** Gather the evidence of a matter under a single certificate, ready to share.
+
+Use the operations one by one in your own workflows, or hand the connector to an n8n AI Agent and let it run the whole process.
+
+## Why EAD Enterprise Suite
+
+- **Legal validity, not just a log.** Every step is accredited with qualified timestamps, regulated by the European eIDAS regulation, so you can stand behind a signature, a notice or a file if it is ever challenged.
+- **A qualified provider behind it.** EAD Enterprise Suite is a product of [EADTrust](https://www.eadtrust.eu), a qualified trust service provider under eIDAS, designed by g-digital, the digital business of Garrigues.
+- **Real European sovereignty.** European infrastructure designed for strict GDPR compliance, which protects your information from access requests coming from other jurisdictions.
+
+[Discover EAD Enterprise Suite](https://www.eadtrust.eu/soluciones-legaltech/enterprise-suite/) and bring legal certainty into your automations.
 
 ## Install (self-hosted n8n)
 
@@ -16,7 +31,7 @@ Then restart n8n. The node will appear in the Nodes panel under "EAD Enterprise 
 
 For AI-driven automation, configure an **n8n AI Agent node** with the following system prompt. It covers all lifecycle workflows: evidence creation, certified notifications, signature processes, dossier certification.
 
-**→ Full system prompt and workflow guide:** [`@g-digital/n8n-agent-system-prompt`](https://www.npmjs.com/package/@g-digital/mcp-gocertius) — see the `docs/n8n-agent-workflows/gocertius-ead-system-prompt.md` in [MCP_Market_Distribution](https://github.com/g-digital-by-Garrigues/MCP_Market_Distribution/blob/main/docs/n8n-agent-workflows/gocertius-ead-system-prompt.md).
+**→ Full system prompt and workflow guide:** [`docs/ai-agent-system-prompt.md`](./docs/ai-agent-system-prompt.md).
 
 ### Quick system prompt snippet
 
@@ -28,7 +43,7 @@ UUID generation: generate UUID v4 for all `id` fields you must supply.
 IDs from responses: never invent path parameters — always use values returned by previous tool calls.
 Async operations: after evidence_seal, dossier_certify, signature activation — poll the corresponding list/status tool until the terminal state is reached before proceeding.
 File uploads: when a tool returns uploadFileUrl or url, PUT the file bytes there with a separate HTTP Request node before calling the next step.
-See the full lifecycle guide at: https://github.com/g-digital-by-Garrigues/MCP_Market_Distribution/blob/main/docs/n8n-agent-workflows/gocertius-ead-system-prompt.md
+See the full lifecycle guide at: https://github.com/g-digital-by-Garrigues/n8n-nodes-ead-enterprise-suite/blob/main/docs/ai-agent-system-prompt.md
 ```
 
 ## Operations
@@ -46,7 +61,7 @@ See the full lifecycle guide at: https://github.com/g-digital-by-Garrigues/MCP_M
 | `evidence_group_delete` | Deletes (discards) an evidence group. Irreversible. The platform refuses it when the group is CLOSING or already discarded, when the group is OPEN and any of its evidences is COMPLETED, and when the group is CLOSED (sealed) and holds no evidence at all or any evidence other than capture-metadata records: in practice neither a sealed group with real evidence nor an empty sealed group can be deleted. When it succeeds, the group's evidences go with it. Requires: case_file_create → caseFileId and evidence_group_create → evidenceGroupId, passed as ID. Returns no body. |
 | `evidence_download_url` | Returns a download URL for the file of one evidence, in the field downloadFileUrl. Requires: case_file_create → caseFileId, evidence_group_create → evidenceGroupId, and evidence_create → evidenceId passed as ID; the evidence must belong to that case file. Use it to hand the certified file back to your user. |
 | `evidence_update` | Changes the title of one evidence, or its relevant flag. Evidences are created relevant (true); set relevant=false to leave one out of dossier_group_certify called without evidenceIds, which certifies only the group's relevant evidences. Requires: case_file_create → caseFileId, evidence_group_create → evidenceGroupId, and evidence_create → evidenceId passed as ID; title and relevant are both optional. Returns no body; confirm with evidence_get, which shows relevant. |
-| `evidence_delete` | Deletes one evidence (a logical delete). Irreversible from the MCP. The platform allows it only when the evidence is COMPLETED, is still waiting for its file (INTERNAL custody, bytes not uploaded yet), or a required timestamp ended in ERROR; it refuses while the evidence is being processed and when it is under, or entering, qualified archiving. Requires: case_file_create → caseFileId, evidence_group_create → evidenceGroupId, and evidence_create → evidenceId passed as ID. Returns no body. |
+| `evidence_delete` | Deletes one evidence (a logical delete). Irreversible from this connector. The platform allows it only when the evidence is COMPLETED, is still waiting for its file (INTERNAL custody, bytes not uploaded yet), or a required timestamp ended in ERROR; it refuses while the evidence is being processed and when it is under, or entering, qualified archiving. Requires: case_file_create → caseFileId, evidence_group_create → evidenceGroupId, and evidence_create → evidenceId passed as ID. Returns no body. |
 | `dossier_create` | Creates a DRAFT dossier, whose certificate (a PDF) covers the evidences you link to it. Requires: case_file_create → caseFileId. Generate a UUID v4 for `ID`: the API returns no body, so that `ID` IS the dossierId. Then link evidence with dossier_evidence_link (every linked evidence must be COMPLETED; the API does not require its group to be sealed, but sealing it first (evidence_seal) is advised) and certify with dossier_certify. For one evidence group, dossier_group_certify does all three in one call. |
 | `dossier_update` | Updates the metadata of an existing dossier. Requires: dossier_create → dossierId, caseFileId. Only available while dossier is in DRAFT status. |
 | `dossier_certify` | Certifies a DRAFT dossier, generating its certificate (403 if not DRAFT; also 403 if you are not the dossier's owner or lack the editor role on the case file). Requires: dossierId, caseFileId, and at least one evidence linked with dossier_evidence_link, all COMPLETED and no more than the platform's maximum, else 409. ASYNC: DRAFT → CERTIFYING → CERTIFIED, or back to DRAFT if certification fails (then call it again); poll dossier_get until CERTIFIED, then download with dossier_document_url. For one evidence group, dossier_group_certify creates and certifies in one call. |
@@ -92,7 +107,7 @@ See the full lifecycle guide at: https://github.com/g-digital-by-Garrigues/MCP_M
 | `case_file_list` | Lists all case files in your EAD Enterprise Suite account. Pass userId (from session_login or session_info) to scope results to your account. Returns paginated list with IDs, names, and status. |
 | `case_file_get` | Retrieves details of a specific case file. Requires: caseFileId. Use to verify a case file exists before creating evidence groups, dossiers, or signature requests. |
 | `case_file_update` | Renames a case file or changes its reference, description or status (OPEN or CLOSED). Every field is optional: send only what changes. A CLOSED case file refuses new evidence groups and evidences (evidence_group_create, evidence_create, evidence_upload) until it is set back to OPEN. Large evidence uploads are not checked against it. Needs the editor role or higher on the case file; the user's personal case file cannot be updated (403). Requires: case_file_create → caseFileId. Returns no body; confirm with case_file_get. |
-| `session_login` | Forces this MCP server to re-authenticate: it re-exchanges its configured user key (MCP_AUTH_USER_KEY) for a fresh session token and reports the userId and expiry. Takes no parameters or credentials. Auth is automatic: call this only to force a re-login or after a 401, never in a loop. If the server holds no credential of its own (none configured, or you sent your own Bearer token) it returns an error naming MCP_AUTH_USER_KEY. |
+| `session_login` | Signs in with the credential's User Key and returns your user ID and when the session expires. Every operation already signs in on its own: use this one only to read those two values. |
 | `profile_get` | Returns the authenticated user's own profile. It identifies the caller from the session token alone — no email or any other input needed — so it works on every deployment, including a per-request Bearer one. Its `ID` field IS your userId (UUID): the value required by case_file_list and every /users/{userId}/... operation. Prefer this over session_info when you need the userId: it is the canonical source. Also returns companyId (needed to subscribe to the notifications SSE stream) and defaultCaseFileId. Also returns `permit`, a set of booleans — { evidences, idVerifications, notifications, chats, signatures } — that says which tool families this account may use at all: a false entry means every tool in that family returns 403 regardless of inputs, and no retry or different argument will help. Read it before calling into a family for the first time. No parameters. |
 | `use_case_list` | Lists available use cases for the account. Use cases define the allowed signature workflows and document types. Returns useCaseId values needed for signature_request_create. |
 | `signature_group_create` | Creates a signing-order group for a CONFIGURABLE signature request in DRAFT (403 otherwise). type: Document (a round of documents; its ID is the groupId for signature_request_add_document), Signatory (a round of signatories; the groupId for signature_participant_create) or DocumentSignatory (links one document to a round; needs documentId). Creating a CONFIGURABLE request pre-creates a Document and a Signatory group at index 1: use them for the first document and signatory (read their IDs with signature_group_list) and create only the additional rounds (index 2, 3…). Add participants with linkToAllDocuments:true (signature_participant_create; the bulk call links them itself) so DocumentSignatory groups are generated at the right index; without it they stay unlinked to documents and signature_coordinate_set fails with 'Signatory not found'. |
@@ -126,6 +141,18 @@ See the full lifecycle guide at: https://github.com/g-digital-by-Garrigues/MCP_M
 | `large_evidence_upload_get` | Reports how much of a large evidence upload the platform has received. Requires: caseFileId, evidenceGroupId and, as ID, the EVIDENCE ID (large_evidence_upload → evidenceId). Returns ID (the upload ID), evidenceId, fileName, totalSizeMB, chunkSizeMB and biggestUploadedOffset (highest chunk index received, from 0; -1 = none yet). Answers 404 once the platform has finished the evidence (it then removes the upload record — check the evidence with evidence_get) or after the upload was cancelled. To continue an unfinished upload, call large_evidence_upload with this evidenceId and the same file. |
 | `large_evidence_upload_cancel` | Cancels a large evidence upload that has not finished: discards its pending chunks, aborts the file upload on the platform and removes the upload. IRREVERSIBLE. Takes, as ID, the UPLOAD ID (large_evidence_upload → uploadId, or the ID you gave large_evidence_upload_initiate) — not the evidenceId. Requires: caseFileId and evidenceGroupId of a group you created. Refused with 409 if the evidence is already linked to a dossier; 404 once the platform has finished the evidence (the upload no longer exists). If this was the last large upload in the group and a close request is pending (large_evidence_upload_complete), the group is closed then. Returns no body (204). |
 
+### Retired operations
+
+These are no longer offered when you add the node to a workflow. A node you saved while they existed keeps them: n8n runs every node on the node version it was built with.
+
+| Operation | Kept up to node version | Description |
+|---|---|---|
+| `case_file_delete` | 1 | Deletes a case file and everything filed inside it — evidence groups, dossiers, notifications and their certificates. Irreversible, with no confirmation step and no recycle bin. Requires: caseFileId. Returns no body (HTTP 204); confirm with case_file_list. Do not call it to 'clean up' unless the user asked for that case file to be destroyed. |
+| `id_verification_contract_url` | 1 | Retrieves the signed identity-verification contract for one completed verification. Requires: verificationId — the ID you generated for id_verification_video_create, or an ID from id_verification_list. NOTE: the OpenAPI specification declares a 200 response with NO body for this operation, so the exact payload is undeclared and has not been observed against a working deployment; inspect what comes back rather than assuming a particular field. PERMIT-GATED: returns 403 with code NoIdVerificationsPermit when profile_get reports permit.idVerifications === false. Signing the contract requires two live OTPs and is deliberately not exposed as a tool. |
+| `id_verification_list` | 1 | Lists the identity verifications belonging to a user, with the outcome of each. Requires: userId (from profile_get). Items are { ID, email, name, firstSurname, secondSurname, status, identificationType, createdAt, createdBy, rejectedReason, rejectedContext }, so this is where you read whether a verification succeeded and, when it did not, why. Supports filter, order and page. This is the only way to observe an id_verification_video_create, which returns no body. PERMIT-GATED: returns 403 with code NoIdVerificationsPermit when profile_get reports permit.idVerifications === false. |
+| `id_verification_video_create` | 1 | Starts a REMOTE VIDEO identity verification for one person: the platform contacts them and runs the identification session. Requires: ID (UUID v4 you generate), name, firstSurname, email, phonePrefix and phoneNumber. phonePrefix must include the leading + (for example '+34'). secondSurname is optional. Returns HTTP 201 with NO body, so keep the ID you generated — it is the verificationId, and id_verification_list is the only way to read the outcome. PERMIT-GATED: call profile_get first and check permit.idVerifications; if it is false every call here returns 403 with code NoIdVerificationsPermit and no argument change will help, so report it rather than retrying. Presential (in-person) identity verification is deprecated upstream and deliberately not exposed. |
+| `large_evidence_upload_initiate` | 1 | Performs the large_evidence_upload_initiate operation against the GoCertius API. Review the API documentation for full field details. |
+
 ## Credentials
 
 This node requires a "EAD Enterprise Suite API" credential with the following fields:
@@ -133,10 +160,45 @@ This node requires a "EAD Enterprise Suite API" credential with the following fi
 | Field | Description | Required? | Secret? |
 |---|---|---|---|
 | `API Base URL` | The EAD Enterprise Suite API root. Pre-filled with the production host; change it only to reach another environment. | yes | no |
-| `MCP_AUTH_USER_KEY` | Long-lived EAD Enterprise Suite user key, exchanged automatically for a short-lived session token. Use it for headless or automated access instead of an account password. (See https://www.eadtrust.eu/soluciones-legaltech/enterprise-suite/ for credential acquisition.) | yes | yes |
+| `User Key` | Long-lived EAD Enterprise Suite user key, exchanged automatically for a short-lived session token. Use it for headless or automated access instead of an account password. (See https://www.eadtrust.eu/soluciones-legaltech/enterprise-suite/ for credential acquisition.) | yes | yes |
 > **Need credentials?** Sign up or log in at [https://www.eadtrust.eu/soluciones-legaltech/enterprise-suite/](https://www.eadtrust.eu/soluciones-legaltech/enterprise-suite/).
 
 ## Upgrading
+
+### From 2.1.1
+
+**Check your Evidence nodes if you never chose their operation.** n8n does not store a
+field you leave at the value it came with, so a node saved that way runs whatever the
+installed version preselects. For **Evidence** that was **Complete Large Evidence
+Upload** in 2.0.0 and, by accident, **Cancel Large Evidence Upload** in 2.1.0 and 2.1.1.
+From 2.1.2:
+
+| Node | Preselects |
+|---|---|
+| One you add from now on | **Create Evidence** |
+| One already in a workflow | **Complete Large Evidence Upload**, as in 2.0.0 |
+
+You have something to do only if you added an Evidence node on 2.1.0 or 2.1.1, wanted
+**Cancel Large Evidence Upload** and left the operation as it came: open the node, choose
+the operation again and save. A node set to any other operation is not affected.
+
+**The node has two versions and n8n chooses between them for you**: a node already in
+one of your workflows stays on version 1, and a node you add from now on is version 2.
+The difference is five operations that version 1 has and version 2 does not offer:
+**Case File → Delete Case File**, the three of **Identity Verification**, and
+**Evidence → Initiate Large Evidence Upload**.
+
+If one of your workflows had one of them, 2.1.0 and 2.1.1 showed the node as invalid.
+From 2.1.2 it is valid again. What the operations do has not changed since 2.0.0 — see
+"From 2.0.x" below.
+
+**Session → Login Session works.** Since 2.0.0 it stopped with "Authorization failed -
+please check your credentials" even with a valid credential. It now returns your user ID
+and when your session expires. You do not need it to sign in: every operation does that
+by itself.
+
+A few descriptions were reworded, and the documentation links on the node and on the
+credential now open this README.
 
 ### From 2.1.0
 
@@ -154,18 +216,17 @@ and evidence groups; an evidence download URL; update a case file; and, for sign
 the signed-document URL, the certificate package URL, list requests, resend the
 invitations and close a request.
 
-**Five operations are gone.** EAD Enterprise Suite refuses the first four to User Key
-credentials, which is the only kind this connector has used since 2.0.0, so they could
-not succeed. The fifth could start an upload that nothing in n8n can finish.
+**Five operations are no longer offered on new nodes.** EAD Enterprise Suite refuses the
+first four to User Key credentials, which is the only kind this connector has used since
+2.0.0, so they could not succeed. The fifth could start an upload that nothing in n8n
+can finish. A node you already saved with one of them keeps the operation, and it
+behaves as it did in 2.0.0.
 
 | Operation | Instead |
 |---|---|
 | **Case File → Delete Case File** | Delete the case file in the EAD Enterprise Suite web app. |
 | The whole **Identity Verification** resource (its three operations) | The EAD Enterprise Suite web app. |
-| **Evidence → Initiate Large Evidence Upload** | Large evidence uploads are not available in n8n: use the EAD Enterprise Suite MCP server locally, or the web app. |
-
-If a saved workflow still contains one of them, that node no longer has a valid
-operation: remove it.
+| **Evidence → Initiate Large Evidence Upload** | Large evidence uploads cannot be started from n8n: use the EAD Enterprise Suite web app. |
 
 **Not in the connector, by design:** the large-file upload and the one-call signature
 helper (both take a file, which this connector does not handle) and the two one-call
@@ -189,8 +250,8 @@ it. Both fields are required:
 
 | Field | Value |
 |---|---|
-| **API Base URL** (`MCP_API_BASE_URL`) | The EAD Enterprise Suite API root you connect to. |
-| **User Key** (`MCP_AUTH_USER_KEY`) | Your long-lived user key. Replaces the e-mail/password pair. |
+| **API Base URL** | The EAD Enterprise Suite API root you connect to. |
+| **User Key** | Your long-lived user key. Replaces the e-mail/password pair. |
 
 **Two operations changed target, and both lost their Document Id input.** This one is
 not fixed by updating the credential — any saved workflow using either operation has
