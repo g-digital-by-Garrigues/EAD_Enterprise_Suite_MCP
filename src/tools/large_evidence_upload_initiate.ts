@@ -1,6 +1,6 @@
 // Hand-written override of large_evidence_upload_initiate (Suite). REST operation:
 // CreateLargeEvidenceUploadController_run, pinned in customToolEndpoints.
-// Deliberately WITHOUT the machine-readable REST header in its first lines (Hugo, 2026-11-26, story 22-12
+// Deliberately WITHOUT the machine-readable REST header in its opening comment (Hugo, 2026-11-26, story 22-12
 // question 2): Distribution's n8n adapter builds each n8n operation from that header and omits a tool that
 // has none. In n8n nothing can upload the chunks after "initiate", so it is left out of the n8n node;
 // large_evidence_upload_get, _cancel and _complete stay (they work on uploads started elsewhere).
