@@ -1,4 +1,4 @@
-// EAD Enterprise Suite credential for n8n — @g-digital/n8n-nodes-ead-enterprise-suite 2.1.2. Generated file: do not edit by hand.
+// EAD Enterprise Suite credential for n8n — @g-digital/n8n-nodes-ead-enterprise-suite 2.2.0. Generated file: do not edit by hand.
 // Architecture: REST-direct (Epic 12 ADR 0008). Token: fetched by the node for
 // session/token auth; for the OAuth2 service-account style, n8n's oAuth2Api acquires it.
 
@@ -11,7 +11,7 @@ export class EadEnterpriseSuiteApi implements ICredentialType {
   name = 'eadEnterpriseSuiteApi';
   displayName = 'EAD Enterprise Suite API';
 
-  icon = 'file:icon.svg' as const;
+  icon = { light: 'file:icon.svg', dark: 'file:icon.dark.svg' } as const;
   documentationUrl = 'https://github.com/g-digital-by-Garrigues/n8n-nodes-ead-enterprise-suite#credentials';
 
   properties: INodeProperties[] = [

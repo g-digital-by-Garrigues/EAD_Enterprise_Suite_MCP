@@ -1,4 +1,4 @@
-// EAD Enterprise Suite node for n8n — @g-digital/n8n-nodes-ead-enterprise-suite 2.1.2. Generated file: do not edit by hand.
+// EAD Enterprise Suite node for n8n — @g-digital/n8n-nodes-ead-enterprise-suite 2.2.0. Generated file: do not edit by hand.
 // The node calls the EAD Enterprise Suite REST API directly — via fetch() for session/token
 // auth, and via n8n's httpRequestWithAuthentication for the OAuth2 service-account style.
 // Operations: evidence_create, evidence_list, evidence_seal, evidence_get, evidence_group_create, evidence_group_list, evidence_group_get, evidence_group_update, evidence_group_delete, evidence_download_url, evidence_update, evidence_delete, dossier_create, dossier_update, dossier_certify, dossier_list, dossier_list_by_user, dossier_get, dossier_template_list, dossier_preview, dossier_document_url, dossier_package_url, dossier_visibility, dossier_delete, dossier_group_certify, dossier_evidence_link, dossier_evidence_list_to_link, dossier_evidence_list, dossier_evidence_list_by_dossier, dossier_evidence_get, dossier_evidence_delete, notification_document_add, notification_request_create, notification_request_send, notification_request_status, notification_receiver_add, notification_certificate_get, notification_request_list, notification_request_update, notification_request_delete, notification_request_duplicate, notification_request_case_file_move, notification_receiver_list, notification_receiver_update, notification_receiver_delete, notification_receiver_add_bulk, notification_receiver_invalid_purge, notification_document_list, notification_document_delete, notification_document_download_url, notification_certificate_list, notification_certificate_document_url, notification_certificate_package_url, case_file_create, case_file_list, case_file_get, case_file_update, session_login, profile_get, use_case_list, signature_group_create, signature_group_list, signature_request_create, signature_request_get, signature_request_cancel, signature_request_add_document, signature_document_list, signature_document_signatory_list, signature_document_observer_list, signature_signatory_progress_list, signature_participant_create, signature_participant_add_bulk, signature_participant_list, signature_participant_update, signature_participant_delete, signature_participant_invalid_purge, assign_validator_to_signatory, signature_validator_list, signature_validator_unassign, activate_signature_request, signature_coordinate_set, signature_certificate_get, signature_request_list, signature_document_signed_url, signature_certificate_package_url, signature_request_resend, signature_request_close, large_evidence_upload_complete, large_evidence_upload_get, large_evidence_upload_cancel
@@ -27,7 +27,7 @@ export class EadEnterpriseSuite implements INodeType {
     group: ['transform'],
     version: [1, 2],
     defaultVersion: 2,
-    icon: 'file:icon.svg',
+    icon: { light: 'file:icon.svg', dark: 'file:icon.dark.svg' },
     usableAsTool: true,
     description: "EAD Enterprise Suite: signatures, evidence, notifications, dossiers.",
     subtitle: '={{$parameter["operation"]}}',
@@ -81,33 +81,33 @@ export class EadEnterpriseSuite implements INodeType {
         displayOptions: { show: { '@version': [1], resource: ['caseFile'] } },
         options: [
           {
-            name: "Create Case File",
+            name: "Create",
             value: 'case_file_create',
             description: "Creates a case file, the top-level container for evidence, signatures, notifications and dossiers. Generate a UUID v4 for `ID`: the API returns no body, so that `ID` IS the caseFileId later calls need. Take `useCaseId` from use_case_list (not the Personal use case: each account has one personal case file already, so it answers 422 personalCaseFileAlreadyExists); it must be enabled for your company.",
             action: 'Create case file',
           },
           {
-            name: "Delete Case File",
+            name: "Delete",
             value: 'case_file_delete',
             description: "Deletes a case file and everything filed inside it — evidence groups, dossiers, notifications and their certificates. Irreversible, with no confirmation step and no recycle bin. Requires: caseFileId. Returns no body (HTTP 204); confirm with case_file_list. Do not call it to 'clean up' unless the user asked for that case file to be destroyed.",
             action: 'Delete case file',
           },
           {
-            name: "Get Case File",
+            name: "Get",
             value: 'case_file_get',
             description: "Retrieves details of a specific case file. Requires: caseFileId. Use to verify a case file exists before creating evidence groups, dossiers, or signature requests.",
             action: 'Get case file',
           },
           {
-            name: "List Case File",
+            name: "List",
             value: 'case_file_list',
-            description: "Lists all case files in your EAD Enterprise Suite account. Pass userId (from session_login or session_info) to scope results to your account. Returns paginated list with IDs, names, and status.",
+            description: "Lists all case files in your EAD Enterprise Suite account. Pass userId (from session_login or profile_get) to scope results to your account. Returns paginated list with IDs, names, and status.",
             action: 'List case file',
           },
           {
-            name: "Update Case File",
+            name: "Update",
             value: 'case_file_update',
-            description: "Renames a case file or changes its reference, description or status (OPEN or CLOSED). Every field is optional: send only what changes. A CLOSED case file refuses new evidence groups and evidences (evidence_group_create, evidence_create, evidence_upload) until it is set back to OPEN. Large evidence uploads are not checked against it. Needs the editor role or higher on the case file; the user's personal case file cannot be updated (403). Requires: case_file_create → caseFileId. Returns no body; confirm with case_file_get.",
+            description: "Renames a case file or changes its reference, description or status (OPEN or CLOSED). Every field is optional: send only what changes. A CLOSED case file refuses new evidence groups and evidences (evidence_group_create, evidence_create) until it is set back to OPEN. Large evidence uploads are not checked against it. Needs the editor role or higher on the case file; the user's personal case file cannot be updated (403). Requires: case_file_create → caseFileId. Returns no body; confirm with case_file_get.",
             action: 'Update case file',
           },
         ],
@@ -121,27 +121,27 @@ export class EadEnterpriseSuite implements INodeType {
         displayOptions: { show: { '@version': [2], resource: ['caseFile'] } },
         options: [
           {
-            name: "Create Case File",
+            name: "Create",
             value: 'case_file_create',
             description: "Creates a case file, the top-level container for evidence, signatures, notifications and dossiers. Generate a UUID v4 for `ID`: the API returns no body, so that `ID` IS the caseFileId later calls need. Take `useCaseId` from use_case_list (not the Personal use case: each account has one personal case file already, so it answers 422 personalCaseFileAlreadyExists); it must be enabled for your company.",
             action: 'Create case file',
           },
           {
-            name: "Get Case File",
+            name: "Get",
             value: 'case_file_get',
             description: "Retrieves details of a specific case file. Requires: caseFileId. Use to verify a case file exists before creating evidence groups, dossiers, or signature requests.",
             action: 'Get case file',
           },
           {
-            name: "List Case File",
+            name: "List",
             value: 'case_file_list',
-            description: "Lists all case files in your EAD Enterprise Suite account. Pass userId (from session_login or session_info) to scope results to your account. Returns paginated list with IDs, names, and status.",
+            description: "Lists all case files in your EAD Enterprise Suite account. Pass userId (from session_login or profile_get) to scope results to your account. Returns paginated list with IDs, names, and status.",
             action: 'List case file',
           },
           {
-            name: "Update Case File",
+            name: "Update",
             value: 'case_file_update',
-            description: "Renames a case file or changes its reference, description or status (OPEN or CLOSED). Every field is optional: send only what changes. A CLOSED case file refuses new evidence groups and evidences (evidence_group_create, evidence_create, evidence_upload) until it is set back to OPEN. Large evidence uploads are not checked against it. Needs the editor role or higher on the case file; the user's personal case file cannot be updated (403). Requires: case_file_create → caseFileId. Returns no body; confirm with case_file_get.",
+            description: "Renames a case file or changes its reference, description or status (OPEN or CLOSED). Every field is optional: send only what changes. A CLOSED case file refuses new evidence groups and evidences (evidence_group_create, evidence_create) until it is set back to OPEN. Large evidence uploads are not checked against it. Needs the editor role or higher on the case file; the user's personal case file cannot be updated (403). Requires: case_file_create → caseFileId. Returns no body; confirm with case_file_get.",
             action: 'Update case file',
           },
         ],
@@ -155,25 +155,25 @@ export class EadEnterpriseSuite implements INodeType {
         displayOptions: { show: { resource: ['dossier'] } },
         options: [
           {
-            name: "Certify Dossier",
+            name: "Certify",
             value: 'dossier_certify',
-            description: "Certifies a DRAFT dossier, generating its certificate (403 if not DRAFT; also 403 if you are not the dossier's owner or lack the editor role on the case file). Requires: dossierId, caseFileId, and at least one evidence linked with dossier_evidence_link, all COMPLETED and no more than the platform's maximum, else 409. ASYNC: DRAFT → CERTIFYING → CERTIFIED, or back to DRAFT if certification fails (then call it again); poll dossier_get until CERTIFIED, then download with dossier_document_url. For one evidence group, dossier_group_certify creates and certifies in one call.",
+            description: "Certifies a DRAFT dossier, generating its certificate (403 if not DRAFT; also 403 if you are not the dossier's owner or lack the editor role on the case file). Requires: dossierId, caseFileId, and at least one evidence linked with dossier_evidence_link, all COMPLETED and no more than the platform's maximum, else 409. The dossier goes DRAFT → CERTIFYING → CERTIFIED within seconds, or back to DRAFT if certification fails. Read the result: status CERTIFIED means it is done, so download with dossier_document_url; an error saying the dossier is back in DRAFT means certification failed, and the call can be repeated; any other error means the call was refused: fix the cause before calling it again; any other answer means the outcome is not known yet, so poll dossier_get until CERTIFIED (DRAFT there means it failed) and do not certify again meanwhile. For one evidence group, dossier_group_certify creates and certifies in one call.",
             action: 'Certify dossier',
           },
           {
             name: "Certify Dossier Group",
             value: 'dossier_group_certify',
-            description: "Creates AND certifies a dossier from ONE evidence group in one call (express path). Requires: case_file_create → caseFileId, evidence_group_create → evidenceGroupId. Generate a UUID v4 for `ID`: the API returns no body, so that `ID` IS the dossierId. Without evidenceIds it certifies the group's relevant evidences: evidences are created relevant, so all of them unless evidence_update set relevant=false. Only COMPLETED evidences are certified: any other (still processing, or an ID not in the group) is left out without an error, and it answers 409 only if none remains, so wait until every evidence is COMPLETED. The API does not require the group to be sealed, but sealing it first (evidence_seal) is advised. The dossier is then CERTIFYING: poll dossier_get until CERTIFIED. On this deployment pass modelId, an editable template from dossier_template_list (403 without it), and the certificate embeds the evidence files as attachments. For several groups use dossier_create, dossier_evidence_link and dossier_certify.",
+            description: "Creates AND certifies a dossier from ONE evidence group in one call (express path). Requires: case_file_create → caseFileId, evidence_group_create → evidenceGroupId. Generate a UUID v4 for `ID`: the API returns no body, so that `ID` IS the dossierId. Without evidenceIds it certifies the group's relevant evidences: evidences are created relevant, so all of them unless evidence_update set relevant=false. Only COMPLETED evidences are certified: any other (still processing, or an ID not in the group) is left out without an error, and it answers 409 only if none remains, so call it once every evidence is COMPLETED. The API does not require the group to be sealed, but sealing it first (evidence_seal) is advised. On this deployment pass modelId, an editable template from dossier_template_list: without it the default template is used, and the call is refused (403) if that one lacks the language. The certificate embeds the evidence files as attachments. The dossier goes CERTIFYING → CERTIFIED within seconds, or to DRAFT if certification fails. Read the result: status CERTIFIED means it is done, so download with dossier_document_url; an error saying the dossier is back in DRAFT means certification failed: certify it again with dossier_certify, with that ID as dossierId; any other error means the call was refused and, unless the error says a dossier with that ID exists, nothing was created: fix the cause and call it again with the same ID; any other answer means the outcome is not known yet, so poll dossier_get until CERTIFIED (DRAFT there means it failed) and do not call this tool again meanwhile. For several groups use dossier_create, dossier_evidence_link and dossier_certify.",
             action: 'Certify dossier group',
           },
           {
-            name: "Create Dossier",
+            name: "Create",
             value: 'dossier_create',
             description: "Creates a DRAFT dossier, whose certificate (a PDF) covers the evidences you link to it. Requires: case_file_create → caseFileId. Generate a UUID v4 for `ID`: the API returns no body, so that `ID` IS the dossierId. Then link evidence with dossier_evidence_link (every linked evidence must be COMPLETED; the API does not require its group to be sealed, but sealing it first (evidence_seal) is advised) and certify with dossier_certify. For one evidence group, dossier_group_certify does all three in one call.",
             action: 'Create dossier',
           },
           {
-            name: "Delete Dossier",
+            name: "Delete",
             value: 'dossier_delete',
             description: "Deletes a dossier. Available in DRAFT status (to discard before certification) or in CERTIFIED status (to permanently remove the certified dossier). Irreversible. Requires: caseFileId and dossierId.",
             action: 'Delete dossier',
@@ -187,7 +187,7 @@ export class EadEnterpriseSuite implements INodeType {
           {
             name: "Dossier List By User",
             value: 'dossier_list_by_user',
-            description: "Lists every dossier belonging to a user, across all of their case files. Requires: userId (from session_login or session_info). Use this when you do not know which case file a dossier is in; use dossier_list when you already have a caseFileId. Supports filter, order and page. Returns { data, meta.totalElements }.",
+            description: "Lists every dossier belonging to a user, across all of their case files. Requires: userId (from session_login or profile_get). Use this when you do not know which case file a dossier is in; use dossier_list when you already have a caseFileId. Supports filter, order and page. Returns { data, meta.totalElements }.",
             action: 'Dossier list by user',
           },
           {
@@ -203,13 +203,13 @@ export class EadEnterpriseSuite implements INodeType {
             action: 'Dossier visibility',
           },
           {
-            name: "Get Dossier",
+            name: "Get",
             value: 'dossier_get',
             description: "Retrieves full details of a specific dossier including status, linked evidence, and download URLs. Requires: caseFileId and dossierId.",
             action: 'Get dossier',
           },
           {
-            name: "List Dossier",
+            name: "List",
             value: 'dossier_list',
             description: "Lists all dossiers in a case file. Requires: caseFileId. Returns paginated list with IDs, names, status, and creation dates. Use to monitor certification progress — poll until status: CERTIFIED.",
             action: 'List dossier',
@@ -221,13 +221,13 @@ export class EadEnterpriseSuite implements INodeType {
             action: 'List dossier template',
           },
           {
-            name: "Preview Dossier",
+            name: "Preview",
             value: 'dossier_preview',
             description: "Returns an HTML preview URL of a dossier before certification. Requires: caseFileId and dossierId.",
             action: 'Preview dossier',
           },
           {
-            name: "Update Dossier",
+            name: "Update",
             value: 'dossier_update',
             description: "Updates the metadata of an existing dossier. Requires: dossier_create → dossierId, caseFileId. Only available while dossier is in DRAFT status.",
             action: 'Update dossier',
@@ -243,7 +243,7 @@ export class EadEnterpriseSuite implements INodeType {
         displayOptions: { show: { resource: ['dossierEvidence'] } },
         options: [
           {
-            name: "Delete Dossier Evidence",
+            name: "Delete",
             value: 'dossier_evidence_delete',
             description: "Removes an evidence item from a dossier. Only available while dossier is in DRAFT status. Requires: caseFileId, dossierId, evidenceId.",
             action: 'Delete dossier evidence',
@@ -261,19 +261,19 @@ export class EadEnterpriseSuite implements INodeType {
             action: 'Dossier evidence list to link',
           },
           {
-            name: "Get Dossier Evidence",
+            name: "Get",
             value: 'dossier_evidence_get',
             description: "Retrieves details of a specific evidence item linked to a dossier. Requires: caseFileId, dossierId, evidenceId.",
             action: 'Get dossier evidence',
           },
           {
-            name: "Link Dossier Evidence",
+            name: "Link",
             value: 'dossier_evidence_link',
             description: "Links evidence to a DRAFT dossier. Requires: dossier_create → dossierId, caseFileId. caseFileToLinkId is the case file holding the evidence (often caseFileId); call once per such case file. Every ID in `IDs` must be evidence of that case file (else 403; also 403 if you are not the dossier's owner or lack the editor role on the case file); already-linked IDs are skipped. Certifying needs every linked evidence COMPLETED: dossier_evidence_list_to_link lists those. The API does not require the evidence group to be sealed, but sealing it first (evidence_seal) is advised. Then call dossier_certify. For one evidence group, dossier_group_certify creates and certifies in one call.",
             action: 'Link dossier evidence',
           },
           {
-            name: "List Dossier Evidence",
+            name: "List",
             value: 'dossier_evidence_list',
             description: "Lists the evidence items linked to ONE evidence group of a dossier. Requires: caseFileId, dossierId AND dossierEvidenceGroupId — all three are mandatory. For every evidence item in the dossier regardless of group, use dossier_evidence_list_by_dossier instead. Supports filter, order and page.",
             action: 'List dossier evidence',
@@ -291,7 +291,7 @@ export class EadEnterpriseSuite implements INodeType {
           {
             name: "Cancel Large Evidence Upload",
             value: 'large_evidence_upload_cancel',
-            description: "Cancels a large evidence upload that has not finished: discards its pending chunks, aborts the file upload on the platform and removes the upload. IRREVERSIBLE. Takes, as ID, the UPLOAD ID (large_evidence_upload → uploadId, or the ID you gave large_evidence_upload_initiate) — not the evidenceId. Requires: caseFileId and evidenceGroupId of a group you created. Refused with 409 if the evidence is already linked to a dossier; 404 once the platform has finished the evidence (the upload no longer exists). If this was the last large upload in the group and a close request is pending (large_evidence_upload_complete), the group is closed then. Returns no body (204).",
+            description: "Cancels a large evidence upload that has not finished: discards its pending chunks, aborts the file upload on the platform and removes the upload. IRREVERSIBLE. Takes, as ID, the UPLOAD ID (of a large upload started outside n8n) — not the evidenceId. Requires: caseFileId and evidenceGroupId of a group you created. Refused with 409 if the evidence is already linked to a dossier; 404 once the platform has finished the evidence (the upload no longer exists). If this was the last large upload in the group and a close request is pending (large_evidence_upload_complete), the group is closed then. Returns no body (204).",
             action: 'Cancel large evidence upload',
           },
           {
@@ -301,9 +301,9 @@ export class EadEnterpriseSuite implements INodeType {
             action: 'Complete large evidence upload',
           },
           {
-            name: "Create Evidence",
+            name: "Create",
             value: 'evidence_create',
-            description: "Registers a NEW evidence record in an evidence group. Requires: evidence_group_create → evidenceGroupId, case_file_create → caseFileId. Generate a UUID v4 for `ID`; compute the file's SHA-256 hex hash BEFORE calling. INTERNAL (default custodyType): the response returns uploadFileUrl, a presigned S3 URL that expires. PUT the exact bytes to it with header x-amz-checksum-sha256 set to the raw SHA-256 digest in base64 (not the hex), verify with evidence_get/evidence_list, and ONLY THEN call evidence_seal. Or pass `fileUrl` (public HTTPS, no redirects, max 1 GiB) and this tool downloads and uploads the file for you. EXTERNAL registers the hash only; use it only on purpose. WARNING: {code:'EvidenceCreateError'} can come back even when the evidence WAS persisted: check evidence_list before retrying, and never reuse an ID whose outcome is unknown.",
+            description: "Registers a NEW evidence record in an evidence group. Requires: evidence_group_create → evidenceGroupId, case_file_create → caseFileId. Generate a UUID v4 for `ID`; compute the file's SHA-256 hex hash BEFORE calling. INTERNAL (default custodyType): the response returns uploadFileUrl, a presigned S3 URL that expires. PUT the exact bytes to it with header x-amz-checksum-sha256 set to the raw SHA-256 digest in base64 (not the hex), verify with evidence_get/evidence_list, and ONLY THEN call evidence_seal. EXTERNAL registers the hash only; use it only on purpose. WARNING: {code:'EvidenceCreateError'} can come back even when the evidence WAS persisted: check evidence_list before retrying, and never reuse an ID whose outcome is unknown.",
             action: 'Create evidence',
           },
           {
@@ -313,7 +313,7 @@ export class EadEnterpriseSuite implements INodeType {
             action: 'Create evidence group',
           },
           {
-            name: "Delete Evidence",
+            name: "Delete",
             value: 'evidence_delete',
             description: "Deletes one evidence (a logical delete). Irreversible from this connector. The platform allows it only when the evidence is COMPLETED, is still waiting for its file (INTERNAL custody, bytes not uploaded yet), or a required timestamp ended in ERROR; it refuses while the evidence is being processed and when it is under, or entering, qualified archiving. Requires: case_file_create → caseFileId, evidence_group_create → evidenceGroupId, and evidence_create → evidenceId passed as ID. Returns no body.",
             action: 'Delete evidence',
@@ -331,7 +331,7 @@ export class EadEnterpriseSuite implements INodeType {
             action: 'Evidence download url',
           },
           {
-            name: "Get Evidence",
+            name: "Get",
             value: 'evidence_get',
             description: "Retrieves a specific evidence record. Requires: evidence_create → evidenceId, evidence_group_create → evidenceGroupId, case_file_create → caseFileId. Returns status (COMPLETED, IN_PROCESS or ERROR), hash, and tspTimestamp when certified.",
             action: 'Get evidence',
@@ -345,7 +345,7 @@ export class EadEnterpriseSuite implements INodeType {
           {
             name: "Get Large Evidence Upload",
             value: 'large_evidence_upload_get',
-            description: "Reports how much of a large evidence upload the platform has received. Requires: caseFileId, evidenceGroupId and, as ID, the EVIDENCE ID (large_evidence_upload → evidenceId). Returns ID (the upload ID), evidenceId, fileName, totalSizeMB, chunkSizeMB and biggestUploadedOffset (highest chunk index received, from 0; -1 = none yet). Answers 404 once the platform has finished the evidence (it then removes the upload record — check the evidence with evidence_get) or after the upload was cancelled. To continue an unfinished upload, call large_evidence_upload with this evidenceId and the same file.",
+            description: "Reports how much of a large evidence upload the platform has received. Requires: caseFileId, evidenceGroupId and, as ID, the EVIDENCE ID of the large upload. Returns ID (the upload ID), evidenceId, fileName, totalSizeMB, chunkSizeMB and biggestUploadedOffset (highest chunk index received, from 0; -1 = none yet). Answers 404 once the platform has finished the evidence (it then removes the upload record — check the evidence with evidence_get) or after the upload was cancelled.",
             action: 'Get large evidence upload',
           },
           {
@@ -355,7 +355,7 @@ export class EadEnterpriseSuite implements INodeType {
             action: 'Initiate large evidence upload',
           },
           {
-            name: "List Evidence",
+            name: "List",
             value: 'evidence_list',
             description: "Lists all evidence records in a specific evidence group. Requires: caseFileId and evidenceGroupId. Returns paginated list with IDs, titles, status, and timestamps.",
             action: 'List evidence',
@@ -367,13 +367,13 @@ export class EadEnterpriseSuite implements INodeType {
             action: 'List evidence group',
           },
           {
-            name: "Seal Evidence",
+            name: "Seal",
             value: 'evidence_seal',
             description: "Seals (closes) an evidence group. Requires: caseFileId, evidenceGroupId, and every INTERNAL evidence in the group already uploaded and verified (evidence_get/evidence_list). Set evidencesCount to the number of evidences in the group. ASYNC: the group goes OPEN → CLOSING → CLOSED; poll evidence_group_list until CLOSED, then use dossier_group_certify or dossier_evidence_link.",
             action: 'Seal evidence',
           },
           {
-            name: "Update Evidence",
+            name: "Update",
             value: 'evidence_update',
             description: "Changes the title of one evidence, or its relevant flag. Evidences are created relevant (true); set relevant=false to leave one out of dossier_group_certify called without evidenceIds, which certifies only the group's relevant evidences. Requires: case_file_create → caseFileId, evidence_group_create → evidenceGroupId, and evidence_create → evidenceId passed as ID; title and relevant are both optional. Returns no body; confirm with evidence_get, which shows relevant.",
             action: 'Update evidence',
@@ -397,7 +397,7 @@ export class EadEnterpriseSuite implements INodeType {
           {
             name: "Cancel Large Evidence Upload",
             value: 'large_evidence_upload_cancel',
-            description: "Cancels a large evidence upload that has not finished: discards its pending chunks, aborts the file upload on the platform and removes the upload. IRREVERSIBLE. Takes, as ID, the UPLOAD ID (large_evidence_upload → uploadId, or the ID you gave large_evidence_upload_initiate) — not the evidenceId. Requires: caseFileId and evidenceGroupId of a group you created. Refused with 409 if the evidence is already linked to a dossier; 404 once the platform has finished the evidence (the upload no longer exists). If this was the last large upload in the group and a close request is pending (large_evidence_upload_complete), the group is closed then. Returns no body (204).",
+            description: "Cancels a large evidence upload that has not finished: discards its pending chunks, aborts the file upload on the platform and removes the upload. IRREVERSIBLE. Takes, as ID, the UPLOAD ID (of a large upload started outside n8n) — not the evidenceId. Requires: caseFileId and evidenceGroupId of a group you created. Refused with 409 if the evidence is already linked to a dossier; 404 once the platform has finished the evidence (the upload no longer exists). If this was the last large upload in the group and a close request is pending (large_evidence_upload_complete), the group is closed then. Returns no body (204).",
             action: 'Cancel large evidence upload',
           },
           {
@@ -407,9 +407,9 @@ export class EadEnterpriseSuite implements INodeType {
             action: 'Complete large evidence upload',
           },
           {
-            name: "Create Evidence",
+            name: "Create",
             value: 'evidence_create',
-            description: "Registers a NEW evidence record in an evidence group. Requires: evidence_group_create → evidenceGroupId, case_file_create → caseFileId. Generate a UUID v4 for `ID`; compute the file's SHA-256 hex hash BEFORE calling. INTERNAL (default custodyType): the response returns uploadFileUrl, a presigned S3 URL that expires. PUT the exact bytes to it with header x-amz-checksum-sha256 set to the raw SHA-256 digest in base64 (not the hex), verify with evidence_get/evidence_list, and ONLY THEN call evidence_seal. Or pass `fileUrl` (public HTTPS, no redirects, max 1 GiB) and this tool downloads and uploads the file for you. EXTERNAL registers the hash only; use it only on purpose. WARNING: {code:'EvidenceCreateError'} can come back even when the evidence WAS persisted: check evidence_list before retrying, and never reuse an ID whose outcome is unknown.",
+            description: "Registers a NEW evidence record in an evidence group. Requires: evidence_group_create → evidenceGroupId, case_file_create → caseFileId. Generate a UUID v4 for `ID`; compute the file's SHA-256 hex hash BEFORE calling. INTERNAL (default custodyType): the response returns uploadFileUrl, a presigned S3 URL that expires. PUT the exact bytes to it with header x-amz-checksum-sha256 set to the raw SHA-256 digest in base64 (not the hex), verify with evidence_get/evidence_list, and ONLY THEN call evidence_seal. EXTERNAL registers the hash only; use it only on purpose. WARNING: {code:'EvidenceCreateError'} can come back even when the evidence WAS persisted: check evidence_list before retrying, and never reuse an ID whose outcome is unknown.",
             action: 'Create evidence',
           },
           {
@@ -419,7 +419,7 @@ export class EadEnterpriseSuite implements INodeType {
             action: 'Create evidence group',
           },
           {
-            name: "Delete Evidence",
+            name: "Delete",
             value: 'evidence_delete',
             description: "Deletes one evidence (a logical delete). Irreversible from this connector. The platform allows it only when the evidence is COMPLETED, is still waiting for its file (INTERNAL custody, bytes not uploaded yet), or a required timestamp ended in ERROR; it refuses while the evidence is being processed and when it is under, or entering, qualified archiving. Requires: case_file_create → caseFileId, evidence_group_create → evidenceGroupId, and evidence_create → evidenceId passed as ID. Returns no body.",
             action: 'Delete evidence',
@@ -437,7 +437,7 @@ export class EadEnterpriseSuite implements INodeType {
             action: 'Evidence download url',
           },
           {
-            name: "Get Evidence",
+            name: "Get",
             value: 'evidence_get',
             description: "Retrieves a specific evidence record. Requires: evidence_create → evidenceId, evidence_group_create → evidenceGroupId, case_file_create → caseFileId. Returns status (COMPLETED, IN_PROCESS or ERROR), hash, and tspTimestamp when certified.",
             action: 'Get evidence',
@@ -451,11 +451,11 @@ export class EadEnterpriseSuite implements INodeType {
           {
             name: "Get Large Evidence Upload",
             value: 'large_evidence_upload_get',
-            description: "Reports how much of a large evidence upload the platform has received. Requires: caseFileId, evidenceGroupId and, as ID, the EVIDENCE ID (large_evidence_upload → evidenceId). Returns ID (the upload ID), evidenceId, fileName, totalSizeMB, chunkSizeMB and biggestUploadedOffset (highest chunk index received, from 0; -1 = none yet). Answers 404 once the platform has finished the evidence (it then removes the upload record — check the evidence with evidence_get) or after the upload was cancelled. To continue an unfinished upload, call large_evidence_upload with this evidenceId and the same file.",
+            description: "Reports how much of a large evidence upload the platform has received. Requires: caseFileId, evidenceGroupId and, as ID, the EVIDENCE ID of the large upload. Returns ID (the upload ID), evidenceId, fileName, totalSizeMB, chunkSizeMB and biggestUploadedOffset (highest chunk index received, from 0; -1 = none yet). Answers 404 once the platform has finished the evidence (it then removes the upload record — check the evidence with evidence_get) or after the upload was cancelled.",
             action: 'Get large evidence upload',
           },
           {
-            name: "List Evidence",
+            name: "List",
             value: 'evidence_list',
             description: "Lists all evidence records in a specific evidence group. Requires: caseFileId and evidenceGroupId. Returns paginated list with IDs, titles, status, and timestamps.",
             action: 'List evidence',
@@ -467,13 +467,13 @@ export class EadEnterpriseSuite implements INodeType {
             action: 'List evidence group',
           },
           {
-            name: "Seal Evidence",
+            name: "Seal",
             value: 'evidence_seal',
             description: "Seals (closes) an evidence group. Requires: caseFileId, evidenceGroupId, and every INTERNAL evidence in the group already uploaded and verified (evidence_get/evidence_list). Set evidencesCount to the number of evidences in the group. ASYNC: the group goes OPEN → CLOSING → CLOSED; poll evidence_group_list until CLOSED, then use dossier_group_certify or dossier_evidence_link.",
             action: 'Seal evidence',
           },
           {
-            name: "Update Evidence",
+            name: "Update",
             value: 'evidence_update',
             description: "Changes the title of one evidence, or its relevant flag. Evidences are created relevant (true); set relevant=false to leave one out of dossier_group_certify called without evidenceIds, which certifies only the group's relevant evidences. Requires: case_file_create → caseFileId, evidence_group_create → evidenceGroupId, and evidence_create → evidenceId passed as ID; title and relevant are both optional. Returns no body; confirm with evidence_get, which shows relevant.",
             action: 'Update evidence',
@@ -507,7 +507,7 @@ export class EadEnterpriseSuite implements INodeType {
             action: 'Id verification contract url',
           },
           {
-            name: 'List ID Verification',
+            name: "List",
             value: 'id_verification_list',
             description: "Lists the identity verifications belonging to a user, with the outcome of each. Requires: userId (from profile_get). Items are { ID, email, name, firstSurname, secondSurname, status, identificationType, createdAt, createdBy, rejectedReason, rejectedContext }, so this is where you read whether a verification succeeded and, when it did not, why. Supports filter, order and page. This is the only way to observe an id_verification_video_create, which returns no body. PERMIT-GATED: returns 403 with code NoIdVerificationsPermit when profile_get reports permit.idVerifications === false.",
             action: 'List id verification',
@@ -585,7 +585,7 @@ export class EadEnterpriseSuite implements INodeType {
           {
             name: "List Notification Request",
             value: 'notification_request_list',
-            description: "Lists the certified notifications visible to a user. Requires userId (from session_login, session_info or profile_get) — this listing is user-scoped, not case-file-scoped, so it spans every case file unless you filter. Use this to recover a notificationRequestId you no longer have; it is the only way to find one. Returns per notification: ID, code, subject, status, type, sentAt, receiverStats and the owning caseFile. Filter by `status` or `statuses` (CREATING, DRAFT, IN_PROCESS, SENT, PARTIALLY_READ, FULLY_READ, PARTIALLY_ANSWERED, FULLY_ANSWERED), by `caseFileIds`, by `search` over the subject, or by `receiversSearch` to find the notification sent to a given recipient. Paginated.",
+            description: "Lists the certified notifications visible to a user. Requires userId (from session_login or profile_get) — this listing is user-scoped, not case-file-scoped, so it spans every case file unless you filter. Use this to recover a notificationRequestId you no longer have; it is the only way to find one. Returns per notification: ID, code, subject, status, type, sentAt, receiverStats and the owning caseFile. Filter by `status` or `statuses` (CREATING, DRAFT, IN_PROCESS, SENT, PARTIALLY_READ, FULLY_READ, PARTIALLY_ANSWERED, FULLY_ANSWERED), by `caseFileIds`, by `search` over the subject, or by `receiversSearch` to find the notification sent to a given recipient. Paginated.",
             action: 'List notification request',
           },
           {
@@ -667,11 +667,11 @@ export class EadEnterpriseSuite implements INodeType {
           {
             name: "Get Profile",
             value: 'profile_get',
-            description: "Returns the authenticated user's own profile. It identifies the caller from the session token alone — no email or any other input needed — so it works on every deployment, including a per-request Bearer one. Its `ID` field IS your userId (UUID): the value required by case_file_list and every /users/{userId}/... operation. Prefer this over session_info when you need the userId: it is the canonical source. Also returns companyId (needed to subscribe to the notifications SSE stream) and defaultCaseFileId. Also returns `permit`, a set of booleans — { evidences, idVerifications, notifications, chats, signatures } — that says which tool families this account may use at all: a false entry means every tool in that family returns 403 regardless of inputs, and no retry or different argument will help. Read it before calling into a family for the first time. No parameters.",
+            description: "Returns the authenticated user's own profile. It identifies the caller from the session token alone — no email or any other input needed — so it works on every deployment, including a per-request Bearer one. Its `ID` field IS your userId (UUID): the value required by case_file_list and every /users/{userId}/... operation. Also returns companyId (needed to subscribe to the notifications SSE stream) and defaultCaseFileId. Also returns `permit`, a set of booleans — { evidences, idVerifications, notifications, chats, signatures } — that says which tool families this account may use at all: a false entry means every tool in that family returns 403 regardless of inputs, and no retry or different argument will help. Read it before calling into a family for the first time. No parameters.",
             action: 'Get profile',
           },
           {
-            name: "Login Session",
+            name: "Login",
             value: 'session_login',
             description: "Signs in with the credential's User Key and returns your user ID and when the session expires. Every operation already signs in on its own: use this one only to read those two values.",
             action: 'Login session',
@@ -689,7 +689,7 @@ export class EadEnterpriseSuite implements INodeType {
           {
             name: "Activate Signature Request",
             value: 'activate_signature_request',
-            description: "Sends a DRAFT signature request to its signers (DRAFT → ACTIVE): every signatory receives the invitation. IRREVERSIBLE — confirm with your user first; no documents or participants can be added afterwards. The platform checks: at least one SIGNATORY; every document READY_TO_SIGN (signature_document_list — a document still PENDING or in ERROR makes activation fail with an opaque 504); every PDF, and every .docx sent with convertToPdf, has a position for every signatory linked to it, whatever the signature type (else 409 SignatoriesWithoutCoordinates; signature_document_list's signatoryCoordinatesStats.missing shows it); no participant marked invalid (409 InvalidParticipants). INTERPOSITION may also send the link by WhatsApp/SMS; ADVANCED sends a one-time code to each signatory's mobile. Follow it with signature_signatory_progress_list or signature_document_signatory_list; once the request is COMPLETED, get each document's certificate with signature_certificate_get. Requires: signature_request_create → requestId, case_file_create → caseFileId. To create and send in one call, use signature_request_full.",
+            description: "Sends a DRAFT signature request to its signers (DRAFT → ACTIVE): every signatory receives the invitation. IRREVERSIBLE — confirm with your user first; no documents or participants can be added afterwards. The platform checks: at least one SIGNATORY; every document READY_TO_SIGN (signature_document_list — a document still PENDING or in ERROR makes activation fail with an opaque 504); every PDF, and every .docx sent with convertToPdf, has a position for every signatory linked to it, whatever the signature type (else 409 SignatoriesWithoutCoordinates; signature_document_list's signatoryCoordinatesStats.missing shows it); no participant marked invalid (409 InvalidParticipants). INTERPOSITION may also send the link by WhatsApp/SMS; ADVANCED sends a one-time code to each signatory's mobile. Follow it with signature_signatory_progress_list or signature_document_signatory_list; once the request is COMPLETED, get each document's certificate with signature_certificate_get. Requires: signature_request_create → requestId, case_file_create → caseFileId.",
             action: 'Activate signature request',
           },
           {
@@ -719,7 +719,7 @@ export class EadEnterpriseSuite implements INodeType {
           {
             name: "Create Signature Request",
             value: 'signature_request_create',
-            description: "Creates a signature request in DRAFT status, step by step; signature_request_full does the whole flow (documents, signatories, positions, sending) in one call. Requires: case_file_create → caseFileId. YOU generate `ID` (UUID v4): the call returns HTTP 201 with NO body, so that ID is the requestId. name: up to 64 characters. deadline: ISO 8601 date-time, in the future and at most 31 days ahead. signatureType: INTERPOSITION (simple signature through a link), ADVANCED (the signer confirms with a one-time code sent to their mobile, so each signatory needs a phone) or WITH_CERTIFICATE (the signer's own digital certificate). sequence: PARALLEL (everyone signs at once) or CONFIGURABLE (signing rounds; see signature_group_list), only if your company's plan allows it (else 409 SignatureSequenceNotAllowed). closeCondition: ALL_REQUIRED (completes when everyone has signed) or PARTIAL_ALLOWED (completes once nothing is pending; a rejection does not block the others). dashboardUrl: ANONYMIZED (the default) or NONE, whether signers get a link to the co-signer dashboard. Then add documents with signature_request_add_document and participants with signature_participant_create, and send it with activate_signature_request.",
+            description: "Creates a signature request in DRAFT status. Requires: case_file_create → caseFileId. YOU generate `ID` (UUID v4): the call returns HTTP 201 with NO body, so that ID is the requestId. name: up to 64 characters. deadline: ISO 8601 date-time, in the future and at most 31 days ahead. signatureType: INTERPOSITION (simple signature through a link), ADVANCED (the signer confirms with a one-time code sent to their mobile, so each signatory needs a phone) or WITH_CERTIFICATE (the signer's own digital certificate). sequence: PARALLEL (everyone signs at once) or CONFIGURABLE (signing rounds; see signature_group_list), only if your company's plan allows it (else 409 SignatureSequenceNotAllowed). closeCondition: ALL_REQUIRED (completes when everyone has signed) or PARTIAL_ALLOWED (completes once nothing is pending; a rejection does not block the others). dashboardUrl: ANONYMIZED (the default) or NONE, whether signers get a link to the co-signer dashboard. Then add documents with signature_request_add_document and participants with signature_participant_create, and send it with activate_signature_request.",
             action: 'Create signature request',
           },
           {
@@ -821,7 +821,7 @@ export class EadEnterpriseSuite implements INodeType {
           {
             name: "Signature Request Add Document",
             value: 'signature_request_add_document',
-            description: 'Adds a document to a DRAFT signature request. Requires: signature_request_create → requestId, case_file_create → caseFileId. Give the document a new UUID as `ID` (it is the documentId for coordinates and certificates) and the SHA-256 hex `hash` of its exact bytes. Without `fileUrl` it returns `URL`, a presigned upload URL: PUT the exact bytes there with header x-amz-checksum-sha256 = base64 of the same SHA-256. With `fileUrl` (HTTPS) the tool downloads the file itself (size and private-network guards), refuses before registering anything if it does not match `hash` (telling you the right one), and uploads it. Processing is asynchronous: poll signature_document_list until the document is READY_TO_SIGN (ERROR: the bytes or the registration failed). A registered document that never receives its bytes stays PENDING and blocks activation. convertToPdf only for a file name ending in .docx. Not after activate_signature_request. For CONFIGURABLE sequence: `groupId` must reference a Document type group (not Signatory or DocumentSignatory) — a wrong group type returns \'Signature group not found\'. To create, fill and send a request in one call, use signature_request_full.',
+            description: 'Adds a document to a DRAFT signature request. Requires: signature_request_create → requestId, case_file_create → caseFileId. Give the document a new UUID as `ID` (it is the documentId for coordinates and certificates) and the SHA-256 hex `hash` of its exact bytes. It returns `URL`, a presigned upload URL: PUT the exact bytes there with header x-amz-checksum-sha256 = base64 of the same SHA-256. Processing is asynchronous: poll signature_document_list until the document is READY_TO_SIGN (ERROR: the bytes or the registration failed). A registered document that never receives its bytes stays PENDING and blocks activation. convertToPdf only for a file name ending in .docx. Not after activate_signature_request. For CONFIGURABLE sequence: `groupId` must reference a Document type group (not Signatory or DocumentSignatory) — a wrong group type returns \'Signature group not found\'.',
             action: 'Signature request add document',
           },
           {
@@ -859,7 +859,7 @@ export class EadEnterpriseSuite implements INodeType {
         displayOptions: { show: { resource: ['useCase'] } },
         options: [
           {
-            name: "List Use Case",
+            name: "List",
             value: 'use_case_list',
             description: "Lists available use cases for the account. Use cases define the allowed signature workflows and document types. Returns useCaseId values needed for signature_request_create.",
             action: 'List use case',
@@ -931,14 +931,6 @@ export class EadEnterpriseSuite implements INodeType {
         default: "INTERNAL",
         description: "Who holds the file. INTERNAL = the platform stores and custodies it. EXTERNAL = it lives outside; only its hash is attested.",
         required: true,
-        displayOptions: { show: { operation: ['evidence_create'] } },
-      },
-      {
-        displayName: "File URL",
-        name: 'fileUrl',
-        type: 'string',
-        default: "",
-        description: "Optional public HTTPS URL to download and auto-upload to the returned uploadFileUrl (custodyType INTERNAL only). Omit this when you want the manual presigned-URL flow.",
         displayOptions: { show: { operation: ['evidence_create'] } },
       },
       {
@@ -2838,7 +2830,7 @@ export class EadEnterpriseSuite implements INodeType {
           { name: "Open", value: "OPEN" },
         ],
         default: "OPEN",
-        description: "OPEN or CLOSED. OPEN is the state every case file is created in; it accepts new evidence groups and evidences. CLOSED: creating evidence groups and evidences (evidence_group_create, evidence_create, evidence_upload) is refused while the case file stays closed. Large evidence uploads are not checked against it.",
+        description: "OPEN or CLOSED. OPEN is the state every case file is created in; it accepts new evidence groups and evidences. CLOSED: creating evidence groups and evidences (evidence_group_create, evidence_create) is refused while the case file stays closed. Large evidence uploads are not checked against it.",
         displayOptions: { show: { operation: ['case_file_update'] } },
       },
       {
@@ -3155,14 +3147,6 @@ export class EadEnterpriseSuite implements INodeType {
         type: 'boolean',
         default: false,
         description: "Whether to convert non-PDF to PDF before processing",
-        displayOptions: { show: { operation: ['signature_request_add_document'] } },
-      },
-      {
-        displayName: "File URL",
-        name: 'fileUrl',
-        type: 'string',
-        default: "",
-        description: "Optional public URL to download and auto-upload the PDF to S3. Eliminates the manual PUT step.",
         displayOptions: { show: { operation: ['signature_request_add_document'] } },
       },
       {
@@ -4812,7 +4796,7 @@ function sessionExpiry(jwt: string): string | undefined {
 
 // Per-operation input property names for argument gathering.
 const OPERATION_PROPERTY_NAMES: Record<string, readonly string[]> = {
-  'evidence_create': ['caseFileId', 'evidenceGroupId', 'id', 'title', 'fileName', 'hash', 'custodyType', 'fileUrl'],
+  'evidence_create': ['caseFileId', 'evidenceGroupId', 'id', 'title', 'fileName', 'hash', 'custodyType'],
   'evidence_list': ['caseFileId', 'evidenceGroupId', 'filter', 'order', 'page'],
   'evidence_seal': ['caseFileId', 'id', 'evidencesCount', 'webUrl'],
   'evidence_get': ['caseFileId', 'evidenceGroupId', 'id'],
@@ -4877,7 +4861,7 @@ const OPERATION_PROPERTY_NAMES: Record<string, readonly string[]> = {
   'signature_request_create': ['caseFileId', 'id', 'name', 'language', 'signatureType', 'dashboardUrl', 'sequence', 'deadline', 'objectiveId', 'closeCondition'],
   'signature_request_get': ['caseFileId', 'requestId'],
   'signature_request_cancel': ['caseFileId', 'requestId'],
-  'signature_request_add_document': ['caseFileId', 'requestId', 'id', 'title', 'fileName', 'hash', 'groupId', 'convertToPdf', 'fileUrl'],
+  'signature_request_add_document': ['caseFileId', 'requestId', 'id', 'title', 'fileName', 'hash', 'groupId', 'convertToPdf'],
   'signature_document_list': ['caseFileId', 'requestId', 'filter', 'order', 'page'],
   'signature_document_signatory_list': ['caseFileId', 'requestId', 'documentId', 'page'],
   'signature_document_observer_list': ['caseFileId', 'requestId', 'documentId', 'page'],
