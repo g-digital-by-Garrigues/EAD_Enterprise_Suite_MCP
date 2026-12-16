@@ -165,6 +165,11 @@ This node requires a "EAD Enterprise Suite API" credential with the following fi
 
 ## Upgrading
 
+### From 2.2.0
+
+**Nothing to do.** Same operations, same fields, same credential: nothing in the connector
+changed in this version.
+
 ### From 2.1.2
 
 **Your credential does not change, and your workflows keep working.** One thing to check:
