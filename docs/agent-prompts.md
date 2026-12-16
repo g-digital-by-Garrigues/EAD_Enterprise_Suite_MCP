@@ -27,8 +27,8 @@ Group them under "Documentación NDA 2026", seal the group, and give me the cert
 2. `evidence_upload` × 2 — registers each PDF as an evidence and uploads its bytes
 3. `evidence_get` — until both evidences are `COMPLETED` (`dossier_group_certify` leaves out, without an error, any evidence that is not)
 4. `evidence_seal` — `evidencesCount: 2`; returns immediately, then poll `evidence_group_list` until the group is `CLOSED`
-5. `dossier_template_list` — an editable template: on EAD Enterprise Suite the express certificate needs a `modelId` (403 without it)
-6. `dossier_group_certify` — with that `modelId`; poll `dossier_get` until `CERTIFIED`, then `dossier_document_url` for the PDF
+5. `dossier_template_list` — an editable template for `modelId`: without one, EAD Enterprise Suite uses its default template, and refuses the call (403) if that one lacks the language
+6. `dossier_group_certify` — with that `modelId`; it waits and returns `status: CERTIFIED`; if it returns `CERTIFYING` or `UNKNOWN` instead, poll `dossier_get` until `CERTIFIED`, then `dossier_document_url` for the PDF
 
 **Sample agent response:**
 > "Documentación NDA 2026" is sealed with both documents. Its certificate (dossier `<dossierId>`) is CERTIFIED; here is the download link: `<url>`.
@@ -140,12 +140,12 @@ certificate, but leave out the file titled "borrador-v1.pdf".
 1. `evidence_group_get` — confirms the group is `CLOSED` (the API does not require it, but sealing before certifying is advised)
 2. `evidence_list` — finds the id of "borrador-v1.pdf" (evidences created through the API start with `relevant: true`) and checks every evidence is `COMPLETED`: `dossier_group_certify` leaves out any other without an error
 3. `evidence_update` — `relevant: false` on that evidence; `evidence_get` confirms it (the update returns no body)
-4. `dossier_template_list` — an editable template's id, passed as `modelId`: the express certificate needs one on EAD Enterprise Suite (403 without it)
+4. `dossier_template_list` — an editable template's id, passed as `modelId` (without one, EAD Enterprise Suite uses its default template, and refuses the call (403) if that one lacks the language)
 5. `dossier_group_certify` — without `evidenceIds`, so it certifies only the group's relevant evidences
-6. `dossier_get` — until the dossier is `CERTIFIED`; then `dossier_document_url` for the PDF
+6. `dossier_document_url` — the PDF, once `dossier_group_certify` has returned `status: CERTIFIED` (had it returned `CERTIFYING` or `UNKNOWN`, `dossier_get` until `CERTIFIED` first)
 
 **Sample agent response:**
-> "borrador-v1.pdf" is now marked as not relevant, so certificate `<dossierId>` covers the other evidences of "Contrato y anexos". It is certifying; once it is CERTIFIED I'll send you the PDF link.
+> "borrador-v1.pdf" is now marked as not relevant, so certificate `<dossierId>` covers the other evidences of "Contrato y anexos". It is certified: here is the PDF link <url>.
 
 ---
 
