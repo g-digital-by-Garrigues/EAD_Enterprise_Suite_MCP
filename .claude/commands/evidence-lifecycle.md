@@ -98,7 +98,7 @@ evidence_group_list(caseFileId)                         # list all groups in the
 its own disk in chunks.
 
 **Where it works:** an MCP server running on the machine that holds the file — a local client
-(Claude Desktop / Code, `npx`) or Smithery (which installs it locally). **Not** in hosted (HTTP) mode
+(Claude Desktop / Code, `npx`). **Not** in hosted (HTTP) mode
 (the server cannot see your files), **not** in the Docker image (it runs in HTTP mode, which refuses every
 file path, even on a mounted volume), and **not in n8n** (the n8n node cannot upload one:
 `large_evidence_upload` and `large_evidence_upload_initiate` are left out of it; `_get`, `_cancel` and

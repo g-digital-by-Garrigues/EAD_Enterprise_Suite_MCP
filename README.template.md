@@ -4,7 +4,6 @@
 [![npm downloads](https://img.shields.io/npm/dm/@g-digital/mcp-ead-enterprise-suite)](https://www.npmjs.com/package/@g-digital/mcp-ead-enterprise-suite)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![provenance](https://img.shields.io/badge/npm-provenance-green)](https://www.npmjs.com/package/@g-digital/mcp-ead-enterprise-suite)
-[![smithery badge](https://smithery.ai/badge/g-digital/ead-enterprise-suite)](https://smithery.ai/servers/g-digital/ead-enterprise-suite)
 
 MCP server for EAD Enterprise Suite - signatures, evidence, notifications, dossiers via AI agents.
 
@@ -26,7 +25,6 @@ This MCP is published to every major MCP distribution channel by the [g-digital 
 | **Docker Hub** | `docker pull gdigital/ead-enterprise-suite:latest` — [hub.docker.com/r/gdigital/ead-enterprise-suite](https://hub.docker.com/r/gdigital/ead-enterprise-suite) |
 | **MCP Official Registry** | Auto-discovered as `io.github.g-digital-by-Garrigues/ead-enterprise-suite` — [registry.modelcontextprotocol.io](https://registry.modelcontextprotocol.io/v0/servers/io.github.g-digital-by-Garrigues/ead-enterprise-suite) |
 | **n8n community node** | Install `@g-digital/n8n-nodes-ead-enterprise-suite` in n8n Settings → Community Nodes — [npmjs.com/package/@g-digital/n8n-nodes-ead-enterprise-suite](https://www.npmjs.com/package/@g-digital/n8n-nodes-ead-enterprise-suite) |
-| **Smithery** | `smithery mcp install g-digital/ead-enterprise-suite` — [smithery.ai/servers/g-digital/ead-enterprise-suite](https://smithery.ai/servers/g-digital/ead-enterprise-suite) |
 
 Every channel ships the same MCP server contract; the tools and environment configuration below apply regardless of which install path you choose.
 
@@ -57,12 +55,27 @@ Add to your `~/.claude.json` or `claude_desktop_config.json`:
 
 ### Docker
 
+The image serves MCP over HTTP on port 8080. Each MCP client sends its own user key as `Authorization: Bearer <your user key>` and the server exchanges it for a session token, so the container holds no credential of its own:
+
 ```bash
-docker run --rm -i \
-  -e MCP_AUTH_USER_KEY=your-user-key \
-  -e MCP_API_BASE_URL=https://api-eadcustody.eadtrust.gocertius.io \
-  gdigital/ead-enterprise-suite:latest
+docker run --rm -p 127.0.0.1:8080:8080 gdigital/ead-enterprise-suite:latest
 ```
+
+Then point your client at `http://127.0.0.1:8080/mcp` with that header. For Claude Code (`.mcp.json` or `~/.claude.json`):
+
+```json
+{
+  "mcpServers": {
+    "ead-enterprise-suite": {
+      "type": "http",
+      "url": "http://127.0.0.1:8080/mcp",
+      "headers": { "Authorization": "Bearer your-user-key" }
+    }
+  }
+}
+```
+
+To target another environment, add `-e MCP_API_BASE_URL=<API root>` to `docker run`.
 
 ## Environment Variables
 
