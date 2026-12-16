@@ -202,4 +202,5 @@ notification_send_with_attachments,
 signature_request_full,
 large_evidence_upload,
   ],
+  remoteUserKey: { defaultApiBaseUrl: "https://api-eadcustody.eadtrust.gocertius.io" },
 });

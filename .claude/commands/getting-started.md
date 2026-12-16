@@ -91,7 +91,7 @@ appears without the key having expired is worth reporting rather than retrying.
 | Rename a case file, or close / reopen it | `case_file_update` (`status: CLOSED` refuses new evidence groups and evidences until set back to `OPEN`) |
 | Get documents signed | `signature_request_full` (the whole request in one call) — see `/signature-lifecycle` |
 | Certify evidence | See `/evidence-lifecycle` |
-| Certify a file over 1 GiB | `large_evidence_upload` — local MCP (stdio) or Smithery only; not hosted over HTTP, Docker or n8n. See `/evidence-lifecycle` |
+| Certify a file over 1 GiB | `large_evidence_upload` — local MCP (stdio) only; not hosted over HTTP, Docker or n8n. See `/evidence-lifecycle` |
 | Fix, delete or download an evidence or group | `evidence_update`, `evidence_delete`, `evidence_download_url`, `evidence_group_get` / `_update` / `_delete` — see `/evidence-lifecycle` |
 | Send a certified notification | See `/notification-lifecycle` |
 | Create a certified dossier | See `/dossier-lifecycle` |
