@@ -1,6 +1,6 @@
 {
   "name": "@g-digital/n8n-nodes-ead-enterprise-suite",
-  "version": "2.3.0",
+  "version": "3.0.0",
   "description": "EAD Enterprise Suite: signatures, evidence, notifications, dossiers.",
   "license": "MIT",
   "homepage": "https://github.com/g-digital-by-Garrigues/n8n-nodes-ead-enterprise-suite#readme",
