@@ -52,6 +52,7 @@ import {
   showSettingsControllerRun,
 } from "../api/sdk.gen.js";
 import {
+  assertFileEvidenceGroup,
   defineTool,
   FileInput,
   httpRequestContext,
@@ -620,7 +621,7 @@ export const large_evidence_upload = defineTool({
   name: "large_evidence_upload",
   description:
     "Uploads a LARGE file (up to the deployment's maxLargeEvidenceSizeMB, 125000 on EAD Enterprise Suite) as one evidence, from a LOCAL PATH ONLY: the server streams the file from its own disk in chunks, so the file must be on the machine running this MCP server (stdio/local mode). Base64, n8n and URL sources are refused. " +
-    "Requires: case_file_create → caseFileId; an OPEN evidence group YOU created (evidence_group_create → evidenceGroupId) — the platform takes chunks only from the group's creator, so another user's group is refused before anything is created; a title for a new upload. " +
+    "Requires: case_file_create → caseFileId; an OPEN evidence group of type FILE that YOU created (evidence_group_create → evidenceGroupId) — the platform takes chunks only from the group's creator, so another user's group is refused before anything is created; a title for a new upload. " +
     "The upload runs inside this server, chunk by chunk (chunk size from the deployment's settings, 1000 MB on Suite), and keeps running between calls. Each call waits up to timeBudgetSeconds (default 50) and returns status in_progress or complete, with evidenceId, uploadId and chunksDone/chunksTotal; a new upload's first call returns within 50 s, so you always get its evidenceId. To follow or resume, call again with evidenceId and the same file: chunks already uploaded are never sent again, and after a server restart the upload resumes from the platform's record. If your client times out, just call again with the evidenceId. " +
     "When status is complete, the platform finishes the evidence asynchronously: wait until evidence_get(evidenceId) returns it before sealing. Then close the group with evidence_seal, or with large_evidence_upload_complete while other large uploads in it still run. Cancel an unfinished upload with large_evidence_upload_cancel (uploadId).",
   inputSchema,
@@ -629,7 +630,8 @@ export const large_evidence_upload = defineTool({
     readOnlyHint: false,
     destructiveHint: false,
     idempotentHint: false,
-    openWorldHint: false,
+    // The file may be a URL: the server downloads from whatever address it is given (#145).
+    openWorldHint: true,
   },
   pollable: false,
   // No result cache: every call reports live progress. Also mcp-core's idempotency key drops nested
@@ -654,6 +656,13 @@ export const large_evidence_upload = defineTool({
     const api = new Api(ctx, caseFileId, evidenceGroupId);
     const totalSizeMB = toMiB6(fp.size);
     const showFn = showLargeEvidenceUploadControllerRun as SdkFn;
+
+    const readGroup = () =>
+      api.call<{ status: string; type: string; createdBy?: { id: string } }>(
+        "read the evidence group",
+        showEvidenceGroupControllerRun as SdkFn,
+        { path: { caseFileId, id: evidenceGroupId } },
+      );
 
     let w: Worker | undefined;
     let isNew = false;
@@ -685,6 +694,8 @@ export const large_evidence_upload = defineTool({
           );
         }
         const upload = found.data;
+        // #142: FILE groups only, also when resuming.
+        assertFileEvidenceGroup(OPERATION, (await readGroup()).data?.type);
         if (Math.abs(upload.totalSizeMB - totalSizeMB) > 0.000001) {
           inputError(
             `This file (${totalSizeMB} MB) is not the one upload ${upload.id} was created for (${upload.totalSizeMB} MB).`,
@@ -745,12 +756,9 @@ export const large_evidence_upload = defineTool({
       // creator, so a non-creator would leave an upload nobody but the creator can finish or cancel.
       const [profile, group] = await Promise.all([
         api.call<{ id: string }>("who am I", showProfileControllerRun as SdkFn, {}),
-        api.call<{ status: string; createdBy?: { id: string } }>(
-          "read the evidence group",
-          showEvidenceGroupControllerRun as SdkFn,
-          { path: { caseFileId, id: evidenceGroupId } },
-        ),
+        readGroup(),
       ]);
+      assertFileEvidenceGroup(OPERATION, group.data?.type);
       if (group.data?.status !== "OPEN") {
         inputError(
           `The evidence group is ${group.data?.status ?? "in an unknown state"}, not OPEN: nothing can be uploaded into it. Nothing was created.`,

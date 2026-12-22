@@ -1444,7 +1444,7 @@ export type CreateEvidenceControllerRunResponse = CreateEvidenceControllerRunRes
 export type CreateEvidenceGroupControllerRunData = {
     body: {
         id: string;
-        evidenceType: 'FILE' | 'PHOTO' | 'VIDEO' | 'WEB_PLUGIN';
+        evidenceType: 'FILE';
         name: string;
         description?: string;
         caseFileId: string;
