@@ -5,7 +5,7 @@ Create and manage certified evidence chains, including large file uploads.
 ## Key concepts
 
 - **Evidence group**: A container that groups related evidence items. Must exist before adding evidence.
-- **evidenceType**: `FILE` (documents), `PHOTO`, `VIDEO`, or `WEB_PLUGIN`.
+- **evidenceType**: always `FILE`, for any file, images and videos included. Evidence captured as a photo, a video or a web page is created from the app or the plugin, not from here.
 - **custodyType**: `INTERNAL` (EAD stores the file) or `EXTERNAL` (you store the file, EAD certifies the hash).
 - **Sealing**: Closes the group. The API does not require it before you link the group's evidences to a dossier or certify them, but it is advised; the certificate itself is a dossier (`/dossier-lifecycle`). Asynchronous: `evidence_seal` returns immediately and the group moves OPEN → CLOSING → CLOSED (Step 4).
 - **Large files**: `evidence_upload` takes local files up to 1 GiB (`contentBase64` up to ~10 MB). Larger files go through `large_evidence_upload` (local path only, up to the deployment's `maxLargeEvidenceSizeMB`: 125000 MB (platform setting) on EAD Enterprise Suite).
@@ -29,7 +29,7 @@ personal case file cannot be updated), then confirm with `case_file_get`.
 evidence_group_create(
   id: "<new-uuid>",
   caseFileId: "<uuid>",
-  evidenceType: "FILE",            # FILE | PHOTO | VIDEO | WEB_PLUGIN
+  evidenceType: "FILE",
   name: "Group name (max 64 chars)",
   description: "Optional description (max 160 chars)"
 )
