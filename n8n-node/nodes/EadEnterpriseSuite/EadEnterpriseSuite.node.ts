@@ -1,7 +1,7 @@
-// EAD Enterprise Suite node for n8n — @g-digital/n8n-nodes-ead-enterprise-suite 3.0.0. Generated file: do not edit by hand.
+// EAD Enterprise Suite node for n8n — @g-digital/n8n-nodes-ead-enterprise-suite 3.1.0. Generated file: do not edit by hand.
 // The node calls the EAD Enterprise Suite REST API directly — via fetch() for session/token
 // auth, and via n8n's httpRequestWithAuthentication for the OAuth2 service-account style.
-// Operations: evidence_create, evidence_list, evidence_seal, evidence_get, evidence_group_create, evidence_group_list, evidence_group_get, evidence_group_update, evidence_group_delete, evidence_download_url, evidence_update, evidence_delete, dossier_create, dossier_update, dossier_certify, dossier_list, dossier_list_by_user, dossier_get, dossier_template_list, dossier_preview, dossier_document_url, dossier_package_url, dossier_visibility, dossier_delete, dossier_group_certify, dossier_evidence_link, dossier_evidence_list_to_link, dossier_evidence_list, dossier_evidence_list_by_dossier, dossier_evidence_get, dossier_evidence_delete, notification_document_add, notification_request_create, notification_request_send, notification_request_status, notification_receiver_add, notification_certificate_get, notification_request_list, notification_request_update, notification_request_delete, notification_request_duplicate, notification_request_case_file_move, notification_receiver_list, notification_receiver_update, notification_receiver_delete, notification_receiver_add_bulk, notification_receiver_invalid_purge, notification_document_list, notification_document_delete, notification_document_download_url, notification_certificate_list, notification_certificate_document_url, notification_certificate_package_url, case_file_create, case_file_list, case_file_get, case_file_update, session_login, profile_get, use_case_list, signature_group_create, signature_group_list, signature_request_create, signature_request_get, signature_request_cancel, signature_request_add_document, signature_document_list, signature_document_signatory_list, signature_document_observer_list, signature_signatory_progress_list, signature_participant_create, signature_participant_add_bulk, signature_participant_list, signature_participant_update, signature_participant_delete, signature_participant_invalid_purge, assign_validator_to_signatory, signature_validator_list, signature_validator_unassign, activate_signature_request, signature_coordinate_set, signature_certificate_get, signature_request_list, signature_document_signed_url, signature_certificate_package_url, signature_request_resend, signature_request_close, large_evidence_upload_complete, large_evidence_upload_get, large_evidence_upload_cancel
+// Operations: evidence_create, evidence_upload_url_create, evidence_list, evidence_seal, evidence_get, evidence_group_create, evidence_group_list, evidence_group_get, evidence_group_update, evidence_group_delete, evidence_download_url, evidence_update, evidence_delete, dossier_create, dossier_update, dossier_certify, dossier_list, dossier_list_by_user, dossier_get, dossier_template_list, dossier_preview, dossier_document_url, dossier_package_url, dossier_visibility, dossier_delete, dossier_group_certify, dossier_evidence_link, dossier_evidence_list_to_link, dossier_evidence_list, dossier_evidence_list_by_dossier, dossier_evidence_get, dossier_evidence_delete, notification_document_add, notification_request_create, notification_request_send, notification_request_status, notification_receiver_add, notification_certificate_get, notification_request_list, notification_request_update, notification_request_delete, notification_request_duplicate, notification_request_case_file_move, notification_receiver_list, notification_receiver_update, notification_receiver_delete, notification_receiver_add_bulk, notification_receiver_invalid_purge, notification_document_list, notification_document_delete, notification_document_download_url, notification_certificate_list, notification_certificate_document_url, notification_certificate_package_url, case_file_create, case_file_list, case_file_get, case_file_update, session_login, profile_get, use_case_list, signature_group_create, signature_group_list, signature_request_create, signature_request_get, signature_request_cancel, signature_request_add_document, signature_document_list, signature_document_signatory_list, signature_document_observer_list, signature_signatory_progress_list, signature_participant_create, signature_participant_add_bulk, signature_participant_list, signature_participant_update, signature_participant_delete, signature_participant_invalid_purge, assign_validator_to_signatory, signature_validator_list, signature_validator_unassign, activate_signature_request, signature_coordinate_set, signature_certificate_get, signature_request_list, signature_document_signed_url, signature_certificate_package_url, signature_request_resend, signature_request_close, large_evidence_upload_complete, large_evidence_upload_get, large_evidence_upload_cancel
 // Retired operations, kept on the node versions that had them: case_file_delete (up to v1), id_verification_contract_url (up to v1), id_verification_list (up to v1), id_verification_video_create (up to v1), large_evidence_upload_initiate (up to v1)
 
 import { randomUUID } from 'node:crypto';
@@ -303,7 +303,7 @@ export class EadEnterpriseSuite implements INodeType {
           {
             name: "Create",
             value: 'evidence_create',
-            description: "Registers a NEW evidence record in an evidence group. Requires: evidence_group_create → evidenceGroupId (a FILE group), case_file_create → caseFileId. Generate a UUID v4 for `ID`; compute the file's SHA-256 hex hash BEFORE calling. INTERNAL (default custodyType): the response returns uploadFileUrl, a presigned S3 URL that expires. PUT the exact bytes to it with header x-amz-checksum-sha256 set to the raw SHA-256 digest in base64 (not the hex), verify with evidence_get/evidence_list, and ONLY THEN call evidence_seal. EXTERNAL registers the hash only; use it only on purpose. WARNING: {code:'EvidenceCreateError'} can come back even when the evidence WAS persisted: check evidence_list before retrying, and never reuse an ID whose outcome is unknown.",
+            description: "Registers a NEW evidence record in an evidence group. Requires: evidence_group_create → evidenceGroupId (a FILE group), case_file_create → caseFileId. Generate a UUID v4 for `ID`; compute the file's SHA-256 hex hash BEFORE calling. INTERNAL (default custodyType): the response returns uploadFileUrl, a presigned S3 URL that expires. PUT the exact bytes to it with header x-amz-checksum-sha256 set to the raw SHA-256 digest in base64 (not the hex), verify with evidence_get/evidence_list, and ONLY THEN call evidence_seal. If the URL expired or the upload failed, finish it with evidence_upload_url_create: do not register it again. EXTERNAL registers the hash only; use it only on purpose. WARNING: {code:'EvidenceCreateError'} can come back even when the evidence WAS persisted: check evidence_list before retrying, and never reuse an ID whose outcome is unknown.",
             action: 'Create evidence',
           },
           {
@@ -311,6 +311,12 @@ export class EadEnterpriseSuite implements INodeType {
             value: 'evidence_group_create',
             description: "Creates an evidence group inside a case file. Requires: case_file_create → caseFileId. Generate a UUID v4 for `ID`. Set evidenceType to FILE, for any file, images and videos included. Returns evidenceGroupId. One group can contain multiple evidence records.",
             action: 'Create evidence group',
+          },
+          {
+            name: "Create Evidence Upload Url",
+            value: 'evidence_upload_url_create',
+            description: "Finishes the upload of an evidence that is already registered and has no file yet: its uploadFileUrl expired, or the upload was cut short. Requires: the evidence's ID, evidenceGroupId and caseFileId, and the fileName and SHA-256 hex hash it was registered with (evidence_get shows them). Returns a new uploadFileUrl and its expiration: PUT the exact bytes there with header x-amz-checksum-sha256 = base64 of the same SHA-256. It does not change the registered hash: for another file, evidence_delete this one and register a new one. Then poll evidence_get until COMPLETED. A group left CLOSING because this file never arrived closes once it does.",
+            action: 'Create evidence upload url',
           },
           {
             name: "Delete",
@@ -369,7 +375,7 @@ export class EadEnterpriseSuite implements INodeType {
           {
             name: "Seal",
             value: 'evidence_seal',
-            description: "Seals (closes) an evidence group. Requires: caseFileId, evidenceGroupId, and every INTERNAL evidence in the group already uploaded and verified (evidence_get/evidence_list). Set evidencesCount to the number of evidences in the group. ASYNC: the group goes OPEN → CLOSING → CLOSED; poll evidence_group_list until CLOSED, then use dossier_group_certify or dossier_evidence_link.",
+            description: "Seals (closes) an evidence group. Requires: caseFileId, evidenceGroupId, and EVERY evidence in the group COMPLETED: check evidence_list first. Sealed with one still IN_PROCESS, the group stays CLOSING until that one completes, and for ever if its file never arrives: finish it with evidence_upload_url_create, or evidence_delete it before sealing. Set evidencesCount to the number of evidences in the group. ASYNC: the group goes OPEN → CLOSING → CLOSED; poll evidence_group_list until CLOSED, then use dossier_group_certify or dossier_evidence_link.",
             action: 'Seal evidence',
           },
           {
@@ -409,7 +415,7 @@ export class EadEnterpriseSuite implements INodeType {
           {
             name: "Create",
             value: 'evidence_create',
-            description: "Registers a NEW evidence record in an evidence group. Requires: evidence_group_create → evidenceGroupId (a FILE group), case_file_create → caseFileId. Generate a UUID v4 for `ID`; compute the file's SHA-256 hex hash BEFORE calling. INTERNAL (default custodyType): the response returns uploadFileUrl, a presigned S3 URL that expires. PUT the exact bytes to it with header x-amz-checksum-sha256 set to the raw SHA-256 digest in base64 (not the hex), verify with evidence_get/evidence_list, and ONLY THEN call evidence_seal. EXTERNAL registers the hash only; use it only on purpose. WARNING: {code:'EvidenceCreateError'} can come back even when the evidence WAS persisted: check evidence_list before retrying, and never reuse an ID whose outcome is unknown.",
+            description: "Registers a NEW evidence record in an evidence group. Requires: evidence_group_create → evidenceGroupId (a FILE group), case_file_create → caseFileId. Generate a UUID v4 for `ID`; compute the file's SHA-256 hex hash BEFORE calling. INTERNAL (default custodyType): the response returns uploadFileUrl, a presigned S3 URL that expires. PUT the exact bytes to it with header x-amz-checksum-sha256 set to the raw SHA-256 digest in base64 (not the hex), verify with evidence_get/evidence_list, and ONLY THEN call evidence_seal. If the URL expired or the upload failed, finish it with evidence_upload_url_create: do not register it again. EXTERNAL registers the hash only; use it only on purpose. WARNING: {code:'EvidenceCreateError'} can come back even when the evidence WAS persisted: check evidence_list before retrying, and never reuse an ID whose outcome is unknown.",
             action: 'Create evidence',
           },
           {
@@ -417,6 +423,12 @@ export class EadEnterpriseSuite implements INodeType {
             value: 'evidence_group_create',
             description: "Creates an evidence group inside a case file. Requires: case_file_create → caseFileId. Generate a UUID v4 for `ID`. Set evidenceType to FILE, for any file, images and videos included. Returns evidenceGroupId. One group can contain multiple evidence records.",
             action: 'Create evidence group',
+          },
+          {
+            name: "Create Evidence Upload Url",
+            value: 'evidence_upload_url_create',
+            description: "Finishes the upload of an evidence that is already registered and has no file yet: its uploadFileUrl expired, or the upload was cut short. Requires: the evidence's ID, evidenceGroupId and caseFileId, and the fileName and SHA-256 hex hash it was registered with (evidence_get shows them). Returns a new uploadFileUrl and its expiration: PUT the exact bytes there with header x-amz-checksum-sha256 = base64 of the same SHA-256. It does not change the registered hash: for another file, evidence_delete this one and register a new one. Then poll evidence_get until COMPLETED. A group left CLOSING because this file never arrived closes once it does.",
+            action: 'Create evidence upload url',
           },
           {
             name: "Delete",
@@ -469,7 +481,7 @@ export class EadEnterpriseSuite implements INodeType {
           {
             name: "Seal",
             value: 'evidence_seal',
-            description: "Seals (closes) an evidence group. Requires: caseFileId, evidenceGroupId, and every INTERNAL evidence in the group already uploaded and verified (evidence_get/evidence_list). Set evidencesCount to the number of evidences in the group. ASYNC: the group goes OPEN → CLOSING → CLOSED; poll evidence_group_list until CLOSED, then use dossier_group_certify or dossier_evidence_link.",
+            description: "Seals (closes) an evidence group. Requires: caseFileId, evidenceGroupId, and EVERY evidence in the group COMPLETED: check evidence_list first. Sealed with one still IN_PROCESS, the group stays CLOSING until that one completes, and for ever if its file never arrives: finish it with evidence_upload_url_create, or evidence_delete it before sealing. Set evidencesCount to the number of evidences in the group. ASYNC: the group goes OPEN → CLOSING → CLOSED; poll evidence_group_list until CLOSED, then use dossier_group_certify or dossier_evidence_link.",
             action: 'Seal evidence',
           },
           {
@@ -938,6 +950,50 @@ export class EadEnterpriseSuite implements INodeType {
         name: 'caseFileId',
         type: 'string',
         default: "",
+        description: "UUID of the case file",
+        required: true,
+        displayOptions: { show: { operation: ['evidence_upload_url_create'] } },
+      },
+      {
+        displayName: "Evidence Group ID",
+        name: 'evidenceGroupId',
+        type: 'string',
+        default: "",
+        description: "UUID of the evidence group",
+        required: true,
+        displayOptions: { show: { operation: ['evidence_upload_url_create'] } },
+      },
+      {
+        displayName: "ID",
+        name: 'id',
+        type: 'string',
+        default: "",
+        description: "UUID of the evidence, already registered",
+        displayOptions: { show: { operation: ['evidence_upload_url_create'] } },
+      },
+      {
+        displayName: "File Name",
+        name: 'fileName',
+        type: 'string',
+        default: "",
+        description: "Original file name including extension",
+        required: true,
+        displayOptions: { show: { operation: ['evidence_upload_url_create'] } },
+      },
+      {
+        displayName: "Hash",
+        name: 'hash',
+        type: 'string',
+        default: "",
+        description: "SHA-256 hex digest the evidence was registered with (64 hex chars)",
+        required: true,
+        displayOptions: { show: { operation: ['evidence_upload_url_create'] } },
+      },
+      {
+        displayName: "Case File ID",
+        name: 'caseFileId',
+        type: 'string',
+        default: "",
         required: true,
         displayOptions: { show: { operation: ['evidence_list'] } },
       },
@@ -985,7 +1041,7 @@ export class EadEnterpriseSuite implements INodeType {
         name: 'id',
         type: 'string',
         default: "",
-        description: "UUID v4 identifier. Leave empty — the node generates it automatically.",
+        description: "UUID of the record. Fill it in: the node does not generate it for this operation.",
         displayOptions: { show: { operation: ['evidence_seal'] } },
       },
       {
@@ -1025,7 +1081,7 @@ export class EadEnterpriseSuite implements INodeType {
         name: 'id',
         type: 'string',
         default: "",
-        description: "UUID v4 identifier. Leave empty — the node generates it automatically.",
+        description: "UUID of the record. Fill it in: the node does not generate it for this operation.",
         displayOptions: { show: { operation: ['evidence_get'] } },
       },
       {
@@ -1116,7 +1172,7 @@ export class EadEnterpriseSuite implements INodeType {
         name: 'id',
         type: 'string',
         default: "",
-        description: "UUID v4 identifier. Leave empty — the node generates it automatically.",
+        description: "UUID of the record. Fill it in: the node does not generate it for this operation.",
         displayOptions: { show: { operation: ['evidence_group_get'] } },
       },
       {
@@ -1132,7 +1188,7 @@ export class EadEnterpriseSuite implements INodeType {
         name: 'id',
         type: 'string',
         default: "",
-        description: "UUID v4 identifier. Leave empty — the node generates it automatically.",
+        description: "UUID of the record. Fill it in: the node does not generate it for this operation.",
         displayOptions: { show: { operation: ['evidence_group_update'] } },
       },
       {
@@ -1165,7 +1221,7 @@ export class EadEnterpriseSuite implements INodeType {
         name: 'id',
         type: 'string',
         default: "",
-        description: "UUID v4 identifier. Leave empty — the node generates it automatically.",
+        description: "UUID of the record. Fill it in: the node does not generate it for this operation.",
         displayOptions: { show: { operation: ['evidence_group_delete'] } },
       },
       {
@@ -1189,7 +1245,7 @@ export class EadEnterpriseSuite implements INodeType {
         name: 'id',
         type: 'string',
         default: "",
-        description: "UUID v4 identifier. Leave empty — the node generates it automatically.",
+        description: "UUID of the record. Fill it in: the node does not generate it for this operation.",
         displayOptions: { show: { operation: ['evidence_download_url'] } },
       },
       {
@@ -1213,7 +1269,7 @@ export class EadEnterpriseSuite implements INodeType {
         name: 'id',
         type: 'string',
         default: "",
-        description: "UUID v4 identifier. Leave empty — the node generates it automatically.",
+        description: "UUID of the record. Fill it in: the node does not generate it for this operation.",
         displayOptions: { show: { operation: ['evidence_update'] } },
       },
       {
@@ -1252,7 +1308,7 @@ export class EadEnterpriseSuite implements INodeType {
         name: 'id',
         type: 'string',
         default: "",
-        description: "UUID v4 identifier. Leave empty — the node generates it automatically.",
+        description: "UUID of the record. Fill it in: the node does not generate it for this operation.",
         displayOptions: { show: { operation: ['evidence_delete'] } },
       },
       {
@@ -1658,7 +1714,7 @@ export class EadEnterpriseSuite implements INodeType {
         name: 'id',
         type: 'string',
         default: "",
-        description: "UUID v4 identifier. Leave empty — the node generates it automatically.",
+        description: "UUID of the record. Fill it in: the node does not generate it for this operation.",
         displayOptions: { show: { operation: ['dossier_group_certify'] } },
       },
       {
@@ -2199,7 +2255,7 @@ export class EadEnterpriseSuite implements INodeType {
         name: 'id',
         type: 'string',
         default: "",
-        description: "UUID v4 identifier. Leave empty — the node generates it automatically.",
+        description: "UUID of the record. Fill it in: the node does not generate it for this operation.",
         displayOptions: { show: { operation: ['notification_certificate_get'] } },
       },
       {
@@ -2347,7 +2403,7 @@ export class EadEnterpriseSuite implements INodeType {
         name: 'id',
         type: 'string',
         default: "",
-        description: "UUID v4 identifier. Leave empty — the node generates it automatically.",
+        description: "UUID of the record. Fill it in: the node does not generate it for this operation.",
         displayOptions: { show: { operation: ['notification_request_duplicate'] } },
       },
       {
@@ -3100,7 +3156,7 @@ export class EadEnterpriseSuite implements INodeType {
         name: 'id',
         type: 'string',
         default: "",
-        description: "UUID v4 identifier. Leave empty — the node generates it automatically.",
+        description: "UUID for the document — becomes documentId for coordinate_set and certificate_get",
         displayOptions: { show: { operation: ['signature_request_add_document'] } },
       },
       {
@@ -3885,7 +3941,7 @@ export class EadEnterpriseSuite implements INodeType {
         name: 'id',
         type: 'string',
         default: "",
-        description: "UUID v4 identifier. Leave empty — the node generates it automatically.",
+        description: "UUID of the record. Fill it in: the node does not generate it for this operation.",
         displayOptions: { show: { operation: ['large_evidence_upload_complete'] } },
       },
       {
@@ -3909,7 +3965,7 @@ export class EadEnterpriseSuite implements INodeType {
         name: 'id',
         type: 'string',
         default: "",
-        description: "UUID v4 identifier. Leave empty — the node generates it automatically.",
+        description: "UUID of the record. Fill it in: the node does not generate it for this operation.",
         displayOptions: { show: { operation: ['large_evidence_upload_get'] } },
       },
       {
@@ -3933,7 +3989,7 @@ export class EadEnterpriseSuite implements INodeType {
         name: 'id',
         type: 'string',
         default: "",
-        description: "UUID v4 identifier. Leave empty — the node generates it automatically.",
+        description: "UUID of the record. Fill it in: the node does not generate it for this operation.",
         displayOptions: { show: { operation: ['large_evidence_upload_cancel'] } },
       },
       {
@@ -4383,11 +4439,13 @@ export class EadEnterpriseSuite implements INodeType {
         // build its own lookup URL after `url` has already been substituted.
         const pathParamValues: IDataObject = {};
         const isCreateOrAdd = operation.endsWith('_create') || operation.endsWith('_add');
+        // An id in the URL names something that exists: it is never made up.
+        const idInPath = meta.urlTemplate.includes('{id}');
         let generatedId: string | undefined;
         for (const propName of propsForOp) {
           let val = this.getNodeParameter(propName, i);
           // Auto-generate UUID for 'id' in _create/_add BEFORE the skip check
-          if (propName === 'id' && isCreateOrAdd && (val === '' || val === null || val === undefined)) {
+          if (propName === 'id' && isCreateOrAdd && !idInPath && (val === '' || val === null || val === undefined)) {
             val = randomUUID();
             generatedId = val as string;
           }
@@ -4673,6 +4731,7 @@ const AUTO_ID_ROLE_FIELD: Record<string, { param: string; byValue: Record<string
 // answered with the session the node already holds, not sent as a REST call.
 const OPERATION_META: Record<string, { method: string; urlTemplate: string; stub?: true; signIn?: true }> = {
   'evidence_create': { method: 'POST', urlTemplate: "/evidences" },
+  'evidence_upload_url_create': { method: 'POST', urlTemplate: "/case-files/{caseFileId}/evidence-groups/{evidenceGroupId}/evidences/{id}/upload-url" },
   'evidence_list': { method: 'GET', urlTemplate: "/case-files/{caseFileId}/evidence-groups/{evidenceGroupId}/evidences" },
   'evidence_seal': { method: 'POST', urlTemplate: "/case-files/{caseFileId}/evidence-groups/{id}/close" },
   'evidence_get': { method: 'GET', urlTemplate: "/case-files/{caseFileId}/evidence-groups/{evidenceGroupId}/evidences/{id}" },
@@ -4794,6 +4853,7 @@ function sessionExpiry(jwt: string): string | undefined {
 // Per-operation input property names for argument gathering.
 const OPERATION_PROPERTY_NAMES: Record<string, readonly string[]> = {
   'evidence_create': ['caseFileId', 'evidenceGroupId', 'id', 'title', 'fileName', 'hash', 'custodyType'],
+  'evidence_upload_url_create': ['caseFileId', 'evidenceGroupId', 'id', 'fileName', 'hash'],
   'evidence_list': ['caseFileId', 'evidenceGroupId', 'filter', 'order', 'page'],
   'evidence_seal': ['caseFileId', 'id', 'evidencesCount', 'webUrl'],
   'evidence_get': ['caseFileId', 'evidenceGroupId', 'id'],
