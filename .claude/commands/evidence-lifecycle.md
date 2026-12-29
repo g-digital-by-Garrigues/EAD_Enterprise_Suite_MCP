@@ -66,7 +66,13 @@ Upload the raw file bytes to the presigned S3 URL via HTTP PUT. The `x-amz-check
 
 > Skip this step for `custodyType: "EXTERNAL"` — EAD only records the hash, you keep the file.
 
+> Or pass `fileUrl` (public HTTPS, no redirect) to `evidence_create`: the server downloads the file, compares it with `hash` (if they differ, nothing is registered) and uploads it.
+
+**If an upload fails.** The evidence is already registered (its id is in the error) and stays `IN_PROCESS`. Do not register it again: call `evidence_upload_url_create` with its ids, the same `fileName` and `hash`, and the file in `file` (URL, base64 or, on a local server, a path). Without `file` it returns a new `uploadFileUrl` for you to PUT. The registered hash cannot be changed: for another file, `evidence_delete` it and register a new one. A group already sealed (`CLOSING`) with that evidence in it closes once its file arrives.
+
 ### Step 4 — Seal the group
+
+First wait until EVERY evidence is `COMPLETED` (`evidence_list`): with one still `IN_PROCESS` the group stays `CLOSING` until that file arrives.
 
 ```
 evidence_seal(
@@ -182,6 +188,7 @@ Every tool takes `caseFileId`. Group tools take the group's id as `id`; evidence
 | `evidence_group_delete` | Discards the group; its evidences go with it. **Irreversible** | Refused when the group is `CLOSING` or already discarded, `OPEN` with any `COMPLETED` evidence, or `CLOSED` with no evidence or any evidence other than capture-metadata records: in practice neither a sealed group with real evidence nor an empty sealed group can be deleted |
 | `evidence_update` | Changes `title`, or sets `relevant` (below) | Both fields optional |
 | `evidence_delete` | Deletes one evidence (logical delete). **Irreversible** | Allowed only when the evidence is `COMPLETED`, still waiting for its file (INTERNAL, bytes not uploaded), or a required timestamp ended in `ERROR`; refused while it is processing and when it is under, or entering, qualified archiving |
+| `evidence_upload_url_create` | Finishes an evidence whose file never arrived: new upload URL and, with `file`, the upload itself | Same `hash` as registered; refused once the evidence is `COMPLETED` |
 | `evidence_download_url` | Returns `downloadFileUrl`, the evidence's file | The evidence must belong to that case file |
 
 **`relevant`.** Evidences created through the API (`evidence_create`, `evidence_upload`,
@@ -201,7 +208,7 @@ an express dossier, set `relevant: false` with `evidence_update` (or pass `evide
 2. evidence_group_create(...)                → groupId
 3. evidence_create(..., hash: sha256(file))  → { uploadFileUrl, id: evidenceId }
 4. PUT <uploadFileUrl> with file bytes
-5. evidence_seal(id: groupId, evidencesCount: 1)
+5. evidence_list(caseFileId, groupId)        → wait for status: COMPLETED
+6. evidence_seal(id: groupId, evidencesCount: 1)
    ← returns immediately; poll evidence_group_list for status=CLOSED
-6. evidence_list(caseFileId, groupId)        → verify status: COMPLETED
 ```

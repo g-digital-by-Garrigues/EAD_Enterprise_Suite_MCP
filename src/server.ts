@@ -3,6 +3,7 @@
 
 import { createServer } from "./core/server.js";
 import { evidence_create } from "./tools/evidence_create.js";
+import { evidence_upload_url_create } from "./tools/evidence_upload_url_create.js";
 import { evidence_list } from "./tools/evidence_list.js";
 import { evidence_seal } from "./tools/evidence_seal.js";
 import { evidence_get } from "./tools/evidence_get.js";
@@ -102,9 +103,9 @@ import { large_evidence_upload } from "./tools/large_evidence_upload.js";
 
 await createServer({
   name: "io.github.g-digital-by-Garrigues/ead-enterprise-suite",
-  version: "1.0.0",
   tools: [
     evidence_create,
+evidence_upload_url_create,
 evidence_list,
 evidence_seal,
 evidence_get,
